@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RequestController;
@@ -22,7 +23,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
 
-        // Gestion des employés
+        // Gestion des employÃ©s
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
             ->name('employees.activate');
 
@@ -44,10 +45,7 @@ Route::middleware(['auth', 'active', 'role:manager'])
 
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
-        Route::get('/issues', [\App\Http\Controllers\IssueController::class, 'index'])
-            ->name('issues.index');
     });
-
 
 // ==========================================
 // EMPLOYEE
@@ -64,7 +62,7 @@ Route::middleware(['auth', 'active', 'role:employee'])
     });
 
 // ==========================================
-// ÉTAPE 2 – DEV B : PROJETS
+// Ã‰TAPE 2 â€“ DEV B : PROJETS
 // ==========================================
 
 Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
@@ -148,7 +146,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Modifier uniquement le statut d'une tâche
     Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])
-        ->name('tasks.updateStatus');
+        ->name('tasks.status.update');
 });
 
 // ==========================================
@@ -176,7 +174,20 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
-// ÉTAPE 3 – DEV B : DEMANDES
+// ÉTAPE 4 - DEV B : SIGNALEMENTS
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::get('/issues', [IssueController::class, 'index'])
+        ->name('issues.index');
+
+    Route::patch('/issues/{issue}/resolve', [IssueController::class, 'resolve'])
+        ->name('issues.resolve');
+});
+
+// ==========================================
+// ǟ�?�TAPE 3 ǽ�'��?o DEV B : DEMANDES
 // ==========================================
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -204,4 +215,4 @@ Route::middleware(['auth', 'active'])->group(function () {
 // AUTHENTIFICATION
 // ==========================================
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

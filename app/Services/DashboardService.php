@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\IssueStatus;
 use App\Enums\RequestStatus;
 use App\Models\Department;
 use App\Models\InternalRequest;
@@ -40,7 +41,7 @@ class DashboardService
                 ->where('status', '!=', 'done')
                 ->count(),
 
-            'openIssues' => Issue::whereIn('status', ['pending', 'open'])
+            'openIssues' => Issue::whereIn('status', IssueStatus::openValues())
                 ->count(),
 
             'openRequests' => InternalRequest::where(

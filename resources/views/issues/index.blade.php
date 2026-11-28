@@ -1,37 +1,46 @@
 @extends('layouts.admin.template')
 
-@section('title', 'Problèmes ouverts')
+@section('title', 'Signalements')
 
 @section('content')
-    <div class="mb-4 d-flex justify-content-between align-items-center">
+    <div class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
-            <h1 class="h3 fw-bold mb-1">Problèmes ouverts</h1>
+            <h1 class="h3 fw-bold mb-1">Signalements</h1>
             <p class="text-secondary mb-0">
-                Liste des problèmes signalés sur les tâches.
+                Suivez les signalements liés aux tâches bloquées.
             </p>
         </div>
 
-        <a href="{{ route('manager.dashboard') }}" class="btn btn-outline-secondary">
-            Retour au tableau de bord
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('issues.index', ['status' => 'open']) }}"
+                class="btn {{ ($status ?? 'open') === 'open' ? 'btn-primary' : 'btn-outline-primary' }}">
+                Ouverts
+            </a>
+            <a href="{{ route('issues.index', ['status' => 'resolved']) }}"
+                class="btn {{ ($status ?? 'open') === 'resolved' ? 'btn-primary' : 'btn-outline-primary' }}">
+                Résolus
+            </a>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">
-                Problèmes à traiter
+                {{ ($status ?? 'open') === 'resolved' ? 'Signalements résolus' : 'Signalements ouverts' }}
                 <span class="badge text-bg-warning ms-2">{{ $issues->total() }}</span>
             </h2>
         </div>
 
         <div class="card-body p-0">
             @if ($issues->isEmpty())
-                <div class="text-center py-5">
-                    <i class="bi bi-check-circle text-success fs-1"></i>
-                    <h5 class="mt-3">Aucun problème ouvert</h5>
-                    <p class="text-secondary mb-0">
-                        Il n'y a actuellement aucun problème à traiter.
-                    </p>
+                <div class="p-4">
+                    <x-ui.empty-state
+                        icon="bi-check-circle"
+                        :title="($status ?? 'open') === 'resolved' ? 'Aucun signalement résolu' : 'Aucun signalement ouvert'"
+                        :text="($status ?? 'open') === 'resolved'
+                            ? 'Les signalements résolus apparaîtront ici.'
+                            : 'Il n\'y a actuellement aucun signalement à traiter.'"
+                    />
                 </div>
             @else
                 <div class="table-responsive">
@@ -40,41 +49,66 @@
                             <tr>
                                 <th class="ps-3">Tâche</th>
                                 <th>Projet</th>
-                                <th>Employé assigné</th>
-                                <th>Statut du problème</th>
-                                <th>Date de signalement</th>
+                                <th>Auteur</th>
+                                <th>Description</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th class="pe-3 text-end">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @foreach ($issues as $issue)
+                                @php
+                                    $isOpen = in_array(
+                                        $issue->status instanceof \BackedEnum ? $issue->status->value : $issue->status,
+                                        \App\Enums\IssueStatus::openValues(),
+                                        true
+                                    );
+                                @endphp
                                 <tr>
                                     <td class="ps-3 fw-semibold">
-                                        {{ $issue->task?->title ?? 'Tâche supprimée' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $issue->task?->project?->name ?? '—' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $issue->task?->assignee?->name ?? 'Non assigné' }}
-                                    </td>
-
-                                    <td>
-                                        @if ($issue->status === 'pending')
-                                            <span class="badge text-bg-warning">En attente</span>
-                                        @elseif ($issue->status === 'open')
-                                            <span class="badge bg-danger">Ouvert</span>
+                                        @if ($issue->task)
+                                            <a href="{{ route('tasks.show', $issue->task) }}#task-issues">
+                                                {{ $issue->task->title }}
+                                            </a>
                                         @else
-                                            <span class="badge bg-secondary">
-                                                {{ ucfirst($issue->status) }}
-                                            </span>
+                                            Tâche supprimée
                                         @endif
                                     </td>
-
+                                    <td>{{ $issue->task?->project?->name ?? '—' }}</td>
+                                    <td>{{ $issue->reporter?->name ?? 'Utilisateur inconnu' }}</td>
+                                    <td>{{ \Illuminate\Support\Str::limit($issue->description ?? '—', 80) }}</td>
                                     <td>
-                                        {{ $issue->created_at?->format('d/m/Y H:i') ?? '—' }}
+                                        @if ($isOpen)
+                                            <span class="badge bg-danger">Ouvert</span>
+                                        @else
+                                            <span class="badge bg-success">Résolu</span>
+                                        @endif
+                                    </td>
+                                    <td>{{ $issue->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                    <td class="pe-3 text-end">
+                                        @can('resolve', $issue)
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-success"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#resolveIssueModal{{ $issue->id }}"
+                                            >
+                                                Marquer comme résolu
+                                            </button>
+                                            <x-ui.modal
+                                                :id="'resolveIssueModal'.$issue->id"
+                                                title="Résoudre le signalement"
+                                                :description="'Confirmer la résolution du signalement pour la tâche « '.e($issue->task?->title ?? 'Tâche supprimée').' » ?'"
+                                                :form-action="route('issues.resolve', $issue)"
+                                                method="PATCH"
+                                                confirm-label="Résoudre"
+                                                confirm-variant="success"
+                                            />
+                                        @else
+                                            <span class="text-secondary">—</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach

@@ -2,53 +2,44 @@
 
 namespace App\Notifications;
 
+use App\Models\Issue;
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class TaskBlocked extends Notification
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
-    {
-        //
-    }
+    public function __construct(public Task $task, public Issue $issue, public User $blockedBy) {}
 
     /**
-     * Get the notification's delivery channels.
-     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database'];
     }
 
     /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
-    {
-        return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
      * @return array<string, mixed>
      */
-    public function toArray(object $notifiable): array
+    public function toDatabase(object $notifiable): array
     {
         return [
-            //
+            'title' => 'Tâche bloquée',
+            'message' => sprintf(
+                'La tâche « %s » a été bloquée par %s. %s',
+                $this->task->title,
+                $this->blockedBy->name,
+                Str::limit((string) $this->issue->description, 120)
+            ),
+            'task_id' => $this->task->id,
+            'task_title' => $this->task->title,
+            'issue_id' => $this->issue->id,
+            'url' => route('tasks.show', $this->task).'#task-issues',
         ];
     }
 }

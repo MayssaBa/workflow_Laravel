@@ -36,7 +36,7 @@ class ModelRelationsTest extends TestCase
 
         $this->assertSame($task->id, $issue->task->id);
         $this->assertSame($resolver->id, $issue->resolver->id);
-        $this->assertSame('open', $issue->status);
+        $this->assertSame(\App\Enums\IssueStatus::OPEN, $issue->status);
     }
 
     public function test_task_history_belongs_to_its_task_and_user(): void

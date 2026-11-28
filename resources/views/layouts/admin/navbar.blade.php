@@ -9,6 +9,12 @@
         ->where('status', \App\Enums\RequestStatus::OPEN)
         ->count();
 
+    $openIssuesCount = $user->isManager()
+        ? \App\Models\Issue::whereIn('status', \App\Enums\IssueStatus::openValues())
+            ->whereHas('task.project', fn ($query) => $query->where('manager_id', $user->id))
+            ->count()
+        : 0;
+
     $menus = [
         'admin' => [
             ['admin.dashboard', 'Tableau de bord', 'admin.dashboard', 'bi-speedometer2'],
@@ -22,6 +28,7 @@
             ['manager.dashboard', 'Tableau de bord', 'manager.dashboard', 'bi-speedometer2'],
             ['projects.index', 'Projets', 'projects.*', 'bi-folder2-open'],
             ['tasks.index', 'Tâches', 'tasks.*', 'bi-check2-square'],
+            ['issues.index', 'Signalements', 'issues.*', 'bi-exclamation-triangle'],
             ['requests.index', 'Demandes', 'requests.*', 'bi-chat-left-text'],
         ],
         'employee' => [
@@ -65,6 +72,9 @@
                         <span>{{ $label }}</span>
                         @if ($name === 'requests.index' && $pendingRequestsCount > 0)
                             <span class="badge text-bg-warning ms-1">{{ $pendingRequestsCount }}</span>
+                        @endif
+                        @if ($name === 'issues.index' && $openIssuesCount > 0)
+                            <span class="badge text-bg-warning ms-1">{{ $openIssuesCount }}</span>
                         @endif
                     </a>
                 @else

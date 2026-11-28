@@ -1,4 +1,4 @@
-@extends('layouts.admin.template')
+﻿@extends('layouts.admin.template')
 
 @section('title', 'Tableau de bord')
 
@@ -8,7 +8,7 @@
 
         <p class="text-secondary mb-0">
             {{ now()->locale('fr')->isoFormat('dddd D MMMM YYYY') }}
-            · connecté en tant que {{ auth()->user()->name }}
+            Â· connectÃ© en tant que {{ auth()->user()->name }}
         </p>
     </div>
 
@@ -21,24 +21,24 @@
             </a>
         </div>
 
-        {{-- Tâches en retard --}}
+        {{-- TÃ¢ches en retard --}}
         <div class="col-sm-6 col-xl-4">
             <a href="{{ route('tasks.index', ['overdue' => 1]) }}" class="text-decoration-none text-reset d-block">
-                <x-stat-card title="Tâches en retard" :value="$overdueTasks" icon="bi-clock-history" color="danger" />
+                <x-stat-card title="TÃ¢ches en retard" :value="$overdueTasks" icon="bi-clock-history" color="danger" />
             </a>
         </div>
 
-        {{-- Problèmes ouverts --}}
+        {{-- ProblÃ¨mes ouverts --}}
         <div class="col-sm-6 col-xl-4">
-            <a href="{{ route('manager.issues.index') }}" class="text-decoration-none text-reset d-block">
-                <x-stat-card title="Problèmes ouverts" :value="$openIssues" icon="bi-exclamation-circle" color="warning" />
+            <a href="{{ route('issues.index') }}" class="text-decoration-none text-reset d-block">
+                <x-stat-card title="ProblÃ¨mes ouverts" :value="$openIssues" icon="bi-exclamation-circle" color="warning" />
             </a>
         </div>
 
-        {{-- Demandes à traiter --}}
+        {{-- Demandes Ã  traiter --}}
         <div class="col-sm-6 col-xl-4">
             <a href="{{ route('requests.index', ['tab' => 'received']) }}" class="text-decoration-none text-reset d-block">
-                <x-stat-card title="Demandes à traiter" :value="$openRequests" icon="bi-chat-left-text" color="warning" />
+                <x-stat-card title="Demandes Ã  traiter" :value="$openRequests" icon="bi-chat-left-text" color="warning" />
             </a>
         </div>
 
@@ -64,7 +64,7 @@
                     <div class="d-flex justify-content-between mb-2">
                         <strong>{{ $project->name }}</strong>
                         <span class="text-secondary">
-                            {{ $completed }} / {{ $total }} tâches ({{ $percentage }}%)
+                            {{ $completed }} / {{ $total }} tÃ¢ches ({{ $percentage }}%)
                         </span>
                     </div>
 
@@ -80,10 +80,10 @@
         </div>
     </div>
 
-    {{-- Charge de travail par employé --}}
+    {{-- Charge de travail par employÃ© --}}
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-header bg-body-tertiary py-3">
-            <h2 class="h5 fw-bold mb-0">Charge de travail par employé</h2>
+            <h2 class="h5 fw-bold mb-0">Charge de travail par employÃ©</h2>
         </div>
 
         <div class="card-body">
@@ -97,11 +97,11 @@
                     </div>
 
                     <span class="badge bg-primary">
-                        {{ $employee->active_tasks_count }} tâches actives
+                        {{ $employee->active_tasks_count }} tÃ¢ches actives
                     </span>
                 </div>
             @empty
-                <p class="text-secondary mb-0">Aucun employé actif disponible.</p>
+                <p class="text-secondary mb-0">Aucun employÃ© actif disponible.</p>
             @endforelse
         </div>
     </div>

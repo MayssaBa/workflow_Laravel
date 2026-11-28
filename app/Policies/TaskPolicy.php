@@ -8,7 +8,7 @@ use App\Models\User;
 class TaskPolicy
 {
     /**
-     * Voir la liste des tâches.
+     * Voir la liste des tÃ¢ches.
      */
     public function viewAny(User $user): bool
     {
@@ -16,22 +16,22 @@ class TaskPolicy
     }
 
     /**
-     * Consulter une tâche.
+     * Consulter une tÃ¢che.
      */
     public function view(User $user, Task $task): bool
     {
-        // Le manager peut consulter toutes les tâches.
+        // Le manager peut consulter toutes les tÃ¢ches.
         if ($user->isManager()) {
             return true;
         }
 
-        // L'employé peut consulter uniquement ses propres tâches.
+        // L'employÃ© peut consulter uniquement ses propres tÃ¢ches.
         return $user->isEmployee()
             && $task->assigned_to === $user->id;
     }
 
     /**
-     * Créer une tâche.
+     * CrÃ©er une tÃ¢che.
      */
     public function create(User $user): bool
     {
@@ -39,7 +39,7 @@ class TaskPolicy
     }
 
     /**
-     * Modifier les informations générales d'une tâche.
+     * Modifier les informations gÃ©nÃ©rales d'une tÃ¢che.
      * Seul le manager peut le faire.
      */
     public function update(User $user, Task $task): bool
@@ -52,34 +52,21 @@ class TaskPolicy
      */
     public function updateStatus(User $user, Task $task): bool
     {
-        // Le manager peut modifier le statut de toutes les tâches.
-        if ($user->isManager()) {
-            return true;
+        if ($user->isAdmin()) {
+            return false;
         }
 
-        // L'employé peut modifier le statut de ses propres tâches.
-        return $user->isEmployee()
-            && $task->assigned_to === $user->id;
+        $task->loadMissing('project');
+
+        if ($user->isManager()) {
+            return $user->id === $task->project?->manager_id;
+        }
+
+        return $user->isEmployee() && $task->assigned_to === $user->id;
     }
 
     /**
-     * Supprimer une tâche.
-     */
-    public function delete(User $user, Task $task): bool
-    {
-        return $user->isManager();
-    }
-
-    /**
-     * Restaurer une tâche supprimée logiquement.
-     */
-    public function restore(User $user, Task $task): bool
-    {
-        return $user->isManager();
-    }
-
-    /**
-     * Suppression définitive.
+     * Suppression dÃ©finitive.
      */
     public function forceDelete(User $user, Task $task): bool
     {
