@@ -43,7 +43,7 @@
 
                 <div class="d-flex align-items-center gap-3 mt-4">
                     <x-form.submit label="Enregistrer l'employé" />
-                    <a href="{{ route('admin.employees.index') }}" class="btn btn-light">Annuler</a>
+                    <a href="{{ route('admin.employees.index') }}" class="btn btn-outline-secondary">Annuler</a>
                 </div>
             </form>
         </div>

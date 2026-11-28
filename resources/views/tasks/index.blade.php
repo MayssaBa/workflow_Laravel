@@ -231,11 +231,11 @@
                                                 @break
 
                                             @case('medium')
-                                                <span class="badge bg-info text-dark">Moyenne</span>
+                                                <span class="badge text-bg-info">Moyenne</span>
                                                 @break
 
                                             @case('high')
-                                                <span class="badge bg-warning text-dark">Élevée</span>
+                                                <span class="badge text-bg-warning">Élevée</span>
                                                 @break
 
                                             @case('urgent')

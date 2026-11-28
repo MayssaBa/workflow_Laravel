@@ -17,10 +17,10 @@
     </div>
 
     <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">
                 Problèmes à traiter
-                <span class="badge bg-warning text-dark ms-2">{{ $issues->total() }}</span>
+                <span class="badge text-bg-warning ms-2">{{ $issues->total() }}</span>
             </h2>
         </div>
 
@@ -36,7 +36,7 @@
             @else
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th class="ps-3">Tâche</th>
                                 <th>Projet</th>
@@ -63,7 +63,7 @@
 
                                     <td>
                                         @if ($issue->status === 'pending')
-                                            <span class="badge bg-warning text-dark">En attente</span>
+                                            <span class="badge text-bg-warning">En attente</span>
                                         @elseif ($issue->status === 'open')
                                             <span class="badge bg-danger">Ouvert</span>
                                         @else
@@ -85,7 +85,7 @@
         </div>
 
         @if ($issues->hasPages())
-            <div class="card-footer bg-white">
+            <div class="card-footer bg-body-tertiary">
                 {{ $issues->links() }}
             </div>
         @endif

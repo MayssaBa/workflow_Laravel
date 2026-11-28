@@ -46,7 +46,7 @@
 
     {{-- Progression des projets --}}
     <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">Progression des projets</h2>
         </div>
 
@@ -82,7 +82,7 @@
 
     {{-- Charge de travail par employé --}}
     <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">Charge de travail par employé</h2>
         </div>
 

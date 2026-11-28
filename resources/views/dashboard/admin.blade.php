@@ -43,7 +43,7 @@
 
     {{-- Employés par département --}}
     <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">Employés par département</h2>
         </div>
 
@@ -79,29 +79,25 @@
 
     {{-- Demandes par statut --}}
     <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-body-tertiary py-3">
             <h2 class="h5 fw-bold mb-0">Demandes par statut</h2>
         </div>
 
         <div class="card-body">
             @php
-                $statusLabels = [
-                    'open' => 'Ouvertes',
-                    'answered' => 'Répondues',
-                    'closed' => 'Clôturées',
-                ];
-
                 $statusColors = [
-                    'open' => 'warning',
-                    'answered' => 'info',
-                    'closed' => 'success',
+                    \App\Enums\RequestStatus::OPEN->value => 'warning',
+                    \App\Enums\RequestStatus::ANSWERED->value => 'info',
+                    \App\Enums\RequestStatus::CLOSED->value => 'success',
                 ];
             @endphp
 
             @forelse ($requestsByStatus as $requestStatus)
                 @php
-                    $status = $requestStatus->status;
-                    $label = $statusLabels[$status] ?? ucfirst($status);
+                    $status = $requestStatus->status instanceof \BackedEnum
+                        ? $requestStatus->status->value
+                        : $requestStatus->status;
+                    $label = \App\Enums\RequestStatus::tryFrom($status)?->label() ?? ucfirst((string) $status);
                     $color = $statusColors[$status] ?? 'secondary';
                 @endphp
 
