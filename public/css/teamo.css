@@ -648,3 +648,13 @@ button:focus-visible {
 [data-bs-theme="dark"] .teamo-empty-state {
     background: rgba(var(--bs-primary-rgb), .08);
 }
+
+/* Employee dashboard */
+.teamo-dash-card { min-height: 100%; }
+.teamo-dash-chart-wrap { position: relative; min-height: 260px; }
+.teamo-dash-calendar { min-height: 320px; }
+.teamo-dash-calendar .fc { --fc-border-color: var(--bs-border-color); --fc-page-bg-color: transparent; --fc-neutral-bg-color: var(--bs-tertiary-bg); --fc-list-event-hover-bg-color: var(--bs-tertiary-bg); color: var(--bs-body-color); }
+.teamo-dash-calendar .fc .fc-toolbar-title { font-size: 1rem; }
+.teamo-dash-calendar .fc .fc-button { background: var(--bs-primary); border-color: var(--bs-primary); }
+.teamo-dash-calendar .fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--bs-primary-text-emphasis); border-color: var(--bs-primary-text-emphasis); }
+[data-bs-theme='dark'] .teamo-dash-calendar .fc-theme-standard td, [data-bs-theme='dark'] .teamo-dash-calendar .fc-theme-standard th { border-color: var(--bs-border-color); }

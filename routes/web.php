@@ -58,9 +58,8 @@ Route::middleware(['auth', 'active', 'role:employee'])
     ->name('employee.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('dashboard.employee');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'show'])
+            ->name('dashboard');
     });
 
 // ==========================================
@@ -218,6 +217,15 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
         ->name('notifications.destroy');
+});
+
+// ==========================================
+// ÉTAPE 7 - DEV B : DASHBOARD EMPLOYÉ
+// ==========================================
+
+Route::middleware(['auth', 'active', 'role:employee'])->group(function () {
+    Route::get('/dashboard/calendar', [DashboardController::class, 'employeeCalendar'])
+        ->name('dashboard.calendar');
 });
 
 // ==========================================
