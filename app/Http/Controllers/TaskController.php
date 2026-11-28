@@ -147,6 +147,7 @@ class TaskController extends Controller
             'histories.user',
             'issues.reporter',
             'issues.resolver',
+            'comments.user',
         ]);
 
         TaskHistory::primeNameMaps($task->histories);

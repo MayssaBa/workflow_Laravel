@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProfileController;
@@ -184,6 +185,19 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::patch('/issues/{issue}/resolve', [IssueController::class, 'resolve'])
         ->name('issues.resolve');
+});
+
+// ==========================================
+// ÉTAPE 5 - DEV B : COMMENTAIRES
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])
+        ->name('comments.store');
+
+    Route::delete('/tasks/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
 });
 
 // ==========================================

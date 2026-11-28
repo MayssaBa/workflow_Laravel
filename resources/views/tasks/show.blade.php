@@ -215,6 +215,84 @@
         </div>
     </div>
 
+    <div id="task-comments" class="card shadow-sm mt-4 mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+            <h5 class="mb-0">Commentaires ({{ $task->comments->count() }})</h5>
+        </div>
+
+        <div class="card-body">
+            @if($task->comments->isNotEmpty())
+                <div class="d-flex flex-column gap-3 mb-4">
+                    @foreach($task->comments->sortBy('created_at') as $comment)
+                        <div class="border rounded p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div class="d-flex align-items-start gap-2">
+                                    <x-ui.avatar :user="$comment->user" size="sm" />
+                                    <div>
+                                        <div class="fw-semibold">{{ $comment->user?->name ?? 'Utilisateur supprimé' }}</div>
+                                        <div class="small text-body-secondary">{{ $comment->created_at?->format('d/m/Y H:i') }}</div>
+                                    </div>
+                                </div>
+
+                                @can('delete', $comment)
+                                    <div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteCommentModal{{ $comment->id }}"
+                                        >
+                                            Supprimer
+                                        </button>
+                                        <x-ui.modal
+                                            :id="'deleteCommentModal'.$comment->id"
+                                            title="Supprimer le commentaire"
+                                            description="Voulez-vous vraiment supprimer ce commentaire ?"
+                                            :form-action="route('comments.destroy', $comment)"
+                                            method="DELETE"
+                                            confirm-label="Supprimer"
+                                            confirm-variant="danger"
+                                        />
+                                    </div>
+                                @endcan
+                            </div>
+
+                            <p class="mb-0 mt-3">{!! nl2br(e($comment->body)) !!}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="mb-4">
+                    <x-ui.empty-state
+                        icon="bi-chat-left-text"
+                        title="Aucun commentaire pour le moment"
+                        text="Les commentaires de cette tâche apparaîtront ici."
+                    />
+                </div>
+            @endif
+
+            @can('create', [\App\Models\Comment::class, $task])
+                <form action="{{ route('comments.store', $task) }}" method="POST">
+                    @csrf
+
+                    <x-form.textarea
+                        field="body"
+                        label="Ajouter un commentaire"
+                        :value="old('body')"
+                        :rows="4"
+                        :required="true"
+                        maxlength="1000"
+                        placeholder="Écrivez votre commentaire..."
+                        col="12"
+                    />
+
+                    <x-form.submit label="Publier le commentaire" />
+                </form>
+            @endcan
+        </div>
+    </div>
+
     <div id="task-history" class="card shadow-sm mt-4 mb-4">
         <div class="card-header d-flex align-items-center gap-2">
             <i class="bi bi-clock-history" aria-hidden="true"></i>
