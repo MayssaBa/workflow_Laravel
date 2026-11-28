@@ -47,6 +47,9 @@ Route::middleware(['auth', 'active', 'role:manager'])
 
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
+
+        Route::get('/dashboard/calendar', [DashboardController::class, 'managerCalendar'])
+            ->name('dashboard.calendar');
     });
 
 // ==========================================
