@@ -20,10 +20,12 @@ class TaskAssigned extends Notification
     public function toDatabase(object $notifiable): array
     {
         return [
+            'type' => 'task_assigned',
             'title' => 'Nouvelle tâche assignée',
             'message' => 'Une nouvelle tâche vous a été assignée : '.$this->task->title,
             'task_id' => $this->task->id,
             'task_title' => $this->task->title,
+            'url' => route('tasks.show', $this->task),
         ];
     }
 }

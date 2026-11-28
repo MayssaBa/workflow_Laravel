@@ -29,6 +29,7 @@ class TaskBlocked extends Notification
     public function toDatabase(object $notifiable): array
     {
         return [
+            'type' => 'task_blocked',
             'title' => 'Tâche bloquée',
             'message' => sprintf(
                 'La tâche « %s » a été bloquée par %s. %s',

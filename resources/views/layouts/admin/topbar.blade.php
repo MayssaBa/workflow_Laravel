@@ -22,10 +22,50 @@
                 <i class="bi bi-moon-stars" aria-hidden="true"></i>
             </button>
 
-            <span class="btn btn-sm admin-topbar-action disabled position-relative" aria-disabled="true"
-                title="bientôt disponible" aria-label="Notifications : bientôt disponible">
-                <i class="bi bi-bell" aria-hidden="true"></i>
-            </span>
+            <div class="dropdown">
+                <button class="btn btn-sm admin-topbar-action position-relative dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    @if (($unreadNotificationsCount ?? 0) > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">
+                            {{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}
+                        </span>
+                    @endif
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-end p-0" style="width: 22rem;">
+                    <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Notifications</span>
+                        @if (($unreadNotificationsCount ?? 0) > 0)
+                            <form action="{{ route('notifications.readAll') }}" method="POST" class="m-0">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Tout marquer comme lu</button>
+                            </form>
+                        @endif
+                    </div>
+
+                    <div class="list-group list-group-flush">
+                        @forelse (($topbarNotifications ?? collect()) as $notification)
+                            @php
+                                $data = is_array($notification->data) ? $notification->data : [];
+                                $message = $data['message'] ?? $data['title'] ?? 'Nouvelle notification';
+                            @endphp
+                            <a href="{{ route('notifications.read', $notification->id) }}"
+                                class="list-group-item list-group-item-action {{ $notification->read_at ? '' : 'fw-semibold' }}">
+                                <div class="small">{{ \Illuminate\Support\Str::limit($message, 90) }}</div>
+                                <div class="text-body-secondary small">{{ $notification->created_at?->locale('fr')->diffForHumans() }}</div>
+                            </a>
+                        @empty
+                            <div class="px-3 py-3 text-body-secondary small">Aucune notification</div>
+                        @endforelse
+                    </div>
+
+                    <div class="px-3 py-2 border-top text-center">
+                        <a href="{{ route('notifications.index') }}" class="small text-decoration-none">Voir toutes</a>
+                    </div>
+                </div>
+            </div>
 
             <div class="dropdown">
                 <button class="btn btn-sm admin-topbar-user dropdown-toggle d-flex align-items-center gap-2"

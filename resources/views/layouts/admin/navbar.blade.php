@@ -23,6 +23,7 @@
             ['admin.departments.index', 'Départements', 'admin.departments.*', 'bi-diagram-3'],
             ['admin.teams.index', 'Équipes', 'admin.teams.*', 'bi-person-workspace'],
             ['requests.index', 'Demandes', 'requests.*', 'bi-chat-left-text'],
+            ['notifications.index', 'Notifications', 'notifications.*', 'bi-bell'],
         ],
         'manager' => [
             ['manager.dashboard', 'Tableau de bord', 'manager.dashboard', 'bi-speedometer2'],
@@ -30,12 +31,14 @@
             ['tasks.index', 'Tâches', 'tasks.*', 'bi-check2-square'],
             ['issues.index', 'Signalements', 'issues.*', 'bi-exclamation-triangle'],
             ['requests.index', 'Demandes', 'requests.*', 'bi-chat-left-text'],
+            ['notifications.index', 'Notifications', 'notifications.*', 'bi-bell'],
         ],
         'employee' => [
             ['employee.dashboard', 'Tableau de bord', 'employee.dashboard', 'bi-speedometer2'],
             ['projects.index', 'Projets', 'projects.*', 'bi-folder2-open'],
             ['tasks.index', 'Mes tâches', 'tasks.*', 'bi-check2-square'],
             ['requests.index', 'Demandes', 'requests.*', 'bi-chat-left-text'],
+            ['notifications.index', 'Notifications', 'notifications.*', 'bi-bell'],
         ],
     ];
 @endphp
@@ -75,6 +78,9 @@
                         @endif
                         @if ($name === 'issues.index' && $openIssuesCount > 0)
                             <span class="badge text-bg-warning ms-1">{{ $openIssuesCount }}</span>
+                        @endif
+                        @if ($name === 'notifications.index' && ($unreadNotificationsCount ?? 0) > 0)
+                            <span class="badge text-bg-warning ms-1">{{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}</span>
                         @endif
                     </a>
                 @else

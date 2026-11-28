@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IssueController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RequestController;
@@ -198,6 +199,25 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::delete('/tasks/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
+});
+
+// ==========================================
+// ÉTAPE 6 - DEV B : NOTIFICATIONS
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->name('notifications.readAll');
+
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+        ->name('notifications.destroy');
 });
 
 // ==========================================

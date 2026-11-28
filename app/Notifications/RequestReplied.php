@@ -36,11 +36,13 @@ class RequestReplied extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'type' => 'request_replied',
             'title' => 'Nouvelle réponse à une demande',
             'message' => InternalRequest::participantName($this->author).' a répondu à la demande « '.$this->internalRequest->subject.' ».',
             'request_title' => $this->internalRequest->subject,
             'author_name' => InternalRequest::participantName($this->author),
             'reply' => $this->reply->body,
+            'request_id' => $this->internalRequest->id,
             'url' => route('requests.show', $this->internalRequest),
         ];
     }
