@@ -391,6 +391,22 @@
         }
     }
 
+    function initConfirmations() {
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
+
+            const message = form.getAttribute('data-teamo-confirm');
+
+            if (message && !window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    }
+
     function initErrorModals() {
         document.querySelectorAll('[data-teamo-modal][data-teamo-has-errors="true"]').forEach(function (element) {
             if (window.bootstrap && window.bootstrap.Modal) {
@@ -408,6 +424,7 @@
         initUnsavedWarnings();
         initProfileTabs();
         initLoadingButtons();
+        initConfirmations();
         initErrorModals();
     });
 })();

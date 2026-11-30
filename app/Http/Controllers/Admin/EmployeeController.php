@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class EmployeeController extends Controller
@@ -54,7 +55,7 @@ class EmployeeController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'lowercase', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'password' => ['required', 'confirmed', 'min:8'],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'team_id' => ['nullable', 'exists:teams,id'],
         ]);
 
@@ -122,7 +123,7 @@ class EmployeeController extends Controller
             ],
             'phone' => ['nullable', 'string', 'max:20'],
             'team_id' => ['nullable', 'exists:teams,id'],
-            'password' => ['nullable', 'confirmed', 'min:8'],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
         $employee->name = $validated['name'];

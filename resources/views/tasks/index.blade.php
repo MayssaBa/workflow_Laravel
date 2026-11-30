@@ -283,7 +283,7 @@
                                             @can('delete', $task)
                                                 <form action="{{ route('tasks.destroy', $task) }}"
                                                       method="POST"
-                                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette tâche ?')">
+                                                      data-teamo-confirm="Voulez-vous vraiment supprimer cette tâche ?">
 
                                                     @csrf
                                                     @method('DELETE')

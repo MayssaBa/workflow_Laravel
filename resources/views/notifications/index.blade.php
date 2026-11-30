@@ -84,7 +84,7 @@
                                 </div>
 
                                 <form action="{{ route('notifications.destroy', $notification->id) }}" method="POST"
-                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette notification ?')">
+                                    data-teamo-confirm="Voulez-vous vraiment supprimer cette notification ?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
