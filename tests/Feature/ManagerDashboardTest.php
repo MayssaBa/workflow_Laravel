@@ -105,4 +105,18 @@ class ManagerDashboardTest extends TestCase
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->actingAs($employee)->get(route('employee.dashboard'))->assertOk();
     }
+
+    public function test_employee_cannot_access_manager_dashboard(): void
+    {
+        $employee = User::factory()->create(['role' => 'employee', 'is_active' => true]);
+
+        $this->actingAs($employee)->get(route('manager.dashboard'))->assertForbidden();
+    }
+
+    public function test_admin_cannot_access_manager_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)->get(route('manager.dashboard'))->assertForbidden();
+    }
 }

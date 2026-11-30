@@ -25,7 +25,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
 
-        // Gestion des employÃ©s
+        // Gestion des employés
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
             ->name('employees.activate');
 
@@ -66,7 +66,7 @@ Route::middleware(['auth', 'active', 'role:employee'])
     });
 
 // ==========================================
-// Ã‰TAPE 2 â€“ DEV B : PROJETS
+// ÉTAPE 2 – DEV B : PROJETS
 // ==========================================
 
 Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
@@ -232,7 +232,7 @@ Route::middleware(['auth', 'active', 'role:employee'])->group(function () {
 });
 
 // ==========================================
-// ǟ�?�TAPE 3 ǽ�'��?o DEV B : DEMANDES
+// ÉTAPE 3 – DEV B : DEMANDES
 // ==========================================
 
 Route::middleware(['auth', 'active'])->group(function () {

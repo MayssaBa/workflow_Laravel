@@ -8,7 +8,7 @@ use App\Models\User;
 class TaskPolicy
 {
     /**
-     * Voir la liste des tÃ¢ches.
+     * Voir la liste des tâches.
      */
     public function viewAny(User $user): bool
     {
@@ -16,22 +16,22 @@ class TaskPolicy
     }
 
     /**
-     * Consulter une tÃ¢che.
+     * Consulter une tâche.
      */
     public function view(User $user, Task $task): bool
     {
-        // Le manager peut consulter toutes les tÃ¢ches.
+        // Le manager peut consulter toutes les tâches.
         if ($user->isManager()) {
             return true;
         }
 
-        // L'employÃ© peut consulter uniquement ses propres tÃ¢ches.
+        // L'employé peut consulter uniquement ses propres tâches.
         return $user->isEmployee()
             && $task->assigned_to === $user->id;
     }
 
     /**
-     * CrÃ©er une tÃ¢che.
+     * Créer une tâche.
      */
     public function create(User $user): bool
     {
@@ -39,7 +39,7 @@ class TaskPolicy
     }
 
     /**
-     * Modifier les informations gÃ©nÃ©rales d'une tÃ¢che.
+     * Modifier les informations générales d'une tâche.
      * Seul le manager peut le faire.
      */
     public function update(User $user, Task $task): bool
@@ -66,7 +66,7 @@ class TaskPolicy
     }
 
     /**
-     * Suppression dÃ©finitive.
+     * Suppression définitive.
      */
     public function forceDelete(User $user, Task $task): bool
     {

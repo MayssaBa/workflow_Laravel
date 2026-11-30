@@ -10,25 +10,9 @@
         <h2>Détails de la tâche</h2>
 
         <a href="{{ route('tasks.index') }}" class="btn btn-secondary">
-            Retour Ã  la liste
+            Retour à la liste
         </a>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     <div class="card shadow-sm mb-4">
         <div class="card-header">
@@ -52,7 +36,7 @@
 
             <p>
                 <strong>Responsable :</strong>
-                {{ $task->assignee?->name ?? 'Non assignÃ©e' }}
+                {{ $task->assignee?->name ?? 'Non assignée' }}
             </p>
 
             <p>
@@ -61,7 +45,7 @@
             </p>
 
             <p>
-                <strong>PrioritÃ© :</strong>
+                <strong>Priorité :</strong>
                 {{ \App\Enums\TaskPriority::tryFrom($task->priority)?->label() ?? $task->priority }}
             </p>
 
@@ -83,11 +67,11 @@
                         @break
 
                     @case('blocked')
-                        <span class="badge bg-danger">BloquÃ©e</span>
+                        <span class="badge bg-danger">Bloquée</span>
                         @break
 
                     @case('done')
-                        <span class="badge bg-success">TerminÃ©e</span>
+                        <span class="badge bg-success">Terminée</span>
                         @break
 
                     @default
@@ -101,7 +85,7 @@
                 <div class="alert alert-danger mt-3">
                     <strong>Raison du blocage :</strong>
                     <p class="mb-0">
-                        {{ $task->blocked_reason ?: 'Aucune justification enregistrÃ©e.' }}
+                        {{ $task->blocked_reason ?: 'Aucune justification enregistrée.' }}
                     </p>
                 </div>
             @endif
@@ -152,7 +136,7 @@
     @endcan
     @can('update', $task)
         <a href="{{ route('tasks.edit', $task) }}" class="btn btn-warning mb-3">
-            Modifier la tÃ¢che
+            Modifier la tâche
         </a>
     @endcan
 
@@ -160,13 +144,13 @@
         <form action="{{ route('tasks.destroy', $task) }}"
             method="POST"
             class="d-inline"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer cette tÃ¢che ?')">
+            onsubmit="return confirm('Voulez-vous vraiment supprimer cette tâche ?')">
 
             @csrf
             @method('DELETE')
 
             <button type="submit" class="btn btn-danger mb-3">
-                Supprimer la tÃ¢che
+                Supprimer la tâche
             </button>
         </form>
     @endcan
@@ -344,7 +328,7 @@
                 <x-ui.empty-state
                     icon="bi-clock-history"
                     title="Aucun historique pour le moment"
-                    text="Les Ã©vÃ©nements de cette tÃ¢che apparaÃ®tront ici."
+                    text="Les événements de cette tâche apparaîtront ici."
                 />
             @endif
         </div>

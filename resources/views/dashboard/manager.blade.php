@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin.template')
+@extends('layouts.admin.template')
 
 @section('title', 'Tableau de bord')
 
