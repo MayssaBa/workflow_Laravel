@@ -10,9 +10,9 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-primary" disabled title="bientôt disponible">
-                Nouvelle tâche
-            </button>
+            @can('create', App\Models\Task::class)
+                <a href="{{ route('tasks.create') }}" class="btn btn-primary">Nouvelle tâche</a>
+            @endcan
             @can('update', $project)
                 <a href="{{ route('projects.edit', $project) }}" class="btn btn-outline-secondary">Modifier</a>
             @endcan
@@ -72,7 +72,7 @@
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th scope="col">Titre</th>
                             <th scope="col">Employé</th>
@@ -85,7 +85,14 @@
                     <tbody>
                         @forelse ($taskRows as $row)
                             <tr>
-                                <td class="fw-semibold">{{ $row['task']->title }}</td>
+                                <td class="fw-semibold">
+                                    @can('view', $row['task'])
+                                        <a href="{{ route('tasks.show', $row['task']) }}"
+                                            class="text-decoration-none">{{ $row['task']->title }}</a>
+                                    @else
+                                        {{ $row['task']->title }}
+                                    @endcan
+                                </td>
                                 <td>{{ $row['task']->assignee->name ?? 'Non affecté' }}</td>
                                 <td><x-status-badge :status="$row['task']->status" /></td>
                                 <td><x-status-badge :status="$row['task']->priority" /></td>

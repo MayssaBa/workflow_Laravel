@@ -84,14 +84,17 @@ class TaskHistory extends Model
         foreach ($this->decodedValues() as $field => $newValue) {
             $field = (string) $field;
 
-            if (in_array($field, self::IGNORED_FIELDS, true) || ! array_key_exists($field, self::FIELD_LABELS)) {
+            if (
+                in_array($field, self::IGNORED_FIELDS, true)
+                || ! array_key_exists($field, self::FIELD_LABELS)
+            ) {
                 continue;
             }
 
             $formattedNewValue = $this->formatValue($field, $newValue);
             $formattedOldValue = null;
 
-            if ($this->action !== 'created' && ! $this->isBlank($this->old_value)) {
+            if ($this->action !== 'created') {
                 $formattedOldValue = $this->formatValue($field, $this->decodeValue($this->old_value));
             }
 
@@ -99,10 +102,14 @@ class TaskHistory extends Model
                 continue;
             }
 
+            if ($this->action === 'created' && $this->isBlank($formattedNewValue)) {
+                continue;
+            }
+
             $changes[] = [
                 self::FIELD_LABELS[$field],
-                $formattedOldValue,
-                $formattedNewValue,
+                $this->action === 'created' ? null : ($formattedOldValue ?? 'Aucune valeur'),
+                $formattedNewValue ?? 'Aucune valeur',
             ];
         }
 

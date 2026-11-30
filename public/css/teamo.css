@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-bs-theme="light"] {
     --teamo-primary: #0ea5e9;
     --teamo-primary-dark: #0284c7;
     --teamo-primary-darker: #0369a1;
@@ -6,8 +7,8 @@
     --teamo-radius-sm: 8px;
     --teamo-radius-md: 12px;
     --teamo-radius-lg: 16px;
-    --teamo-shadow-sm: 0 1px 2px rgba(23, 36, 59, .08);
-    --teamo-shadow: 0 8px 24px rgba(23, 36, 59, .10);
+    --teamo-shadow-sm: 0 1px 3px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .03);
+    --teamo-shadow: 0 12px 32px rgba(15, 23, 42, .08), 0 2px 8px rgba(15, 23, 42, .04);
     --teamo-transition: 150ms ease;
     --teamo-sidebar-width: 240px;
     --bs-offcanvas-width: var(--teamo-sidebar-width);
@@ -16,8 +17,18 @@
     --bs-border-radius: 12px;
     --bs-border-radius-sm: 8px;
     --bs-border-radius-lg: 16px;
+    --bs-body-bg: #f5f7fb;
     --bs-link-color: #0ea5e9;
     --bs-link-hover-color: #0369a1;
+}
+
+[data-bs-theme="light"] {
+    --teamo-surface: #ffffff;
+    --teamo-surface-muted: #f8fafc;
+    --teamo-border-soft: #e6ebf2;
+    --bs-secondary-bg: #ffffff;
+    --bs-tertiary-bg: #f8fafc;
+    --bs-border-color: #e5eaf2;
 }
 
 [data-bs-theme="dark"] {
@@ -38,14 +49,16 @@ html {
 
 body {
     min-height: 100vh;
-    background: #f4f7fb;
-    color: var(--teamo-navy);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
     font-family: inherit;
 }
 
-[data-bs-theme="dark"] body {
-    background: var(--bs-body-bg);
-    color: var(--bs-body-color);
+[data-bs-theme="light"] body {
+    background:
+        radial-gradient(1200px circle at 0% -10%, rgba(14, 165, 233, .08), transparent 45%),
+        radial-gradient(900px circle at 100% 0%, rgba(14, 165, 233, .05), transparent 40%),
+        var(--bs-body-bg);
 }
 
 .btn-primary {
@@ -269,12 +282,12 @@ button:focus-visible {
 }
 
 .teamo-auth-card {
-    background: #fff;
+    background: var(--bs-body-bg);
     border: 1px solid var(--bs-border-color) !important;
 }
 
 [data-bs-theme='dark'] .teamo-auth-card {
-    background: #1f2937;
+    background: var(--bs-tertiary-bg);
 }
 
 .teamo-auth-mobile-logo-dark {
@@ -349,6 +362,44 @@ button:focus-visible {
 .dropdown-menu {
     border-radius: var(--teamo-radius-md);
     box-shadow: var(--teamo-shadow-sm);
+}
+
+[data-bs-theme="light"] .card,
+[data-bs-theme="light"] .modal-content,
+[data-bs-theme="light"] .dropdown-menu {
+    border-color: var(--teamo-border-soft);
+}
+
+[data-bs-theme="light"] .card {
+    background: var(--teamo-surface);
+}
+
+[data-bs-theme="light"] .card-header.bg-body-tertiary,
+[data-bs-theme="light"] .card-footer.bg-body-tertiary {
+    background: linear-gradient(180deg, #fbfdff 0%, var(--teamo-surface-muted) 100%) !important;
+    border-color: var(--teamo-border-soft);
+}
+
+[data-bs-theme="light"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--teamo-border-soft);
+}
+
+[data-bs-theme="light"] .table > :not(caption) > * > * {
+    box-shadow: none;
+}
+
+[data-bs-theme="light"] .table thead th {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: #64748b;
+    background: #f8fafc;
+}
+
+[data-bs-theme="light"] .table-hover > tbody > tr:hover > * {
+    --bs-table-hover-bg: #f4f9ff;
 }
 
 .card.is-clickable {
@@ -526,8 +577,15 @@ button:focus-visible {
 .admin-topbar {
     z-index: 1020;
     height: 60px;
-    background: #fff;
+    background: var(--bs-body-bg);
     border-bottom: 1px solid var(--bs-border-color);
+}
+
+[data-bs-theme="light"] .admin-topbar {
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(10px);
+    border-bottom-color: var(--teamo-border-soft);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, .03);
 }
 
 .admin-topbar > .container-fluid {
@@ -548,6 +606,75 @@ button:focus-visible {
     place-items: center;
     border: 1px solid var(--bs-border-color);
     border-radius: var(--teamo-radius-sm);
+}
+
+[data-bs-theme="light"] .admin-topbar-menu,
+[data-bs-theme="light"] .admin-topbar-action {
+    background: #fff;
+    border-color: var(--teamo-border-soft);
+    color: #475569;
+}
+
+[data-bs-theme="light"] .admin-topbar-menu:hover,
+[data-bs-theme="light"] .admin-topbar-action:hover {
+    background: #f8fafc;
+    color: var(--teamo-primary-darker);
+}
+
+[data-bs-theme="light"] .admin-topbar-user {
+    color: #334155;
+}
+
+[data-bs-theme="light"] .btn-outline-primary,
+[data-bs-theme="light"] .btn-outline-secondary,
+[data-bs-theme="light"] .btn-outline-success,
+[data-bs-theme="light"] .btn-outline-danger {
+    background: #fff;
+}
+
+[data-bs-theme="light"] .form-control,
+[data-bs-theme="light"] .form-select {
+    background-color: #fff;
+    border-color: #dbe3ee;
+}
+
+[data-bs-theme="light"] .form-control:focus,
+[data-bs-theme="light"] .form-select:focus {
+    border-color: rgba(var(--bs-primary-rgb), .45);
+    box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .12);
+}
+
+[data-bs-theme="light"] .shadow-sm {
+    box-shadow: var(--teamo-shadow-sm) !important;
+}
+
+[data-bs-theme="light"] .card.border-0 {
+    border: 1px solid var(--teamo-border-soft) !important;
+}
+
+[data-bs-theme="light"] .teamo-empty-state {
+    background: #fbfdff;
+    border-color: #dbe5f0;
+}
+
+[data-bs-theme="light"] .list-group-item {
+    background-color: #fff;
+    border-color: var(--teamo-border-soft);
+}
+
+[data-bs-theme="light"] .list-group-item-action:hover {
+    background-color: #f8fbff;
+}
+
+[data-bs-theme="light"] .dropdown-menu {
+    border-color: var(--teamo-border-soft);
+    box-shadow: var(--teamo-shadow);
+}
+
+[data-bs-theme="light"] .badge.text-bg-light {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
 }
 
 .admin-topbar-user {
@@ -604,14 +731,14 @@ button:focus-visible {
 [data-bs-theme="dark"] .card,
 [data-bs-theme="dark"] .modal-content,
 [data-bs-theme="dark"] .dropdown-menu {
-    background-color: #1f2937;
-    border-color: #374151;
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
     color: var(--bs-body-color);
 }
 
 [data-bs-theme="dark"] .admin-topbar {
-    background: #1f2937;
-    border-bottom-color: #374151;
+    background: var(--bs-tertiary-bg);
+    border-bottom-color: var(--bs-border-color);
 }
 
 [data-bs-theme="dark"] .admin-topbar-user {
@@ -619,31 +746,45 @@ button:focus-visible {
 }
 
 [data-bs-theme="dark"] .table {
-    --bs-table-bg: #1f2937;
+    --bs-table-bg: var(--bs-tertiary-bg);
     --bs-table-color: var(--bs-body-color);
-    --bs-table-border-color: #374151;
-    --bs-table-hover-bg: #273449;
+    --bs-table-border-color: var(--bs-border-color);
+    --bs-table-hover-bg: var(--bs-secondary-bg);
 }
 
 [data-bs-theme="dark"] .table-light {
-    --bs-table-bg: #273449;
+    --bs-table-bg: var(--bs-secondary-bg);
     --bs-table-color: var(--bs-body-color);
-    --bs-table-border-color: #374151;
+    --bs-table-border-color: var(--bs-border-color);
 }
 
 [data-bs-theme="dark"] .form-control,
 [data-bs-theme="dark"] .form-select {
-    background-color: #1f2937;
-    border-color: #374151;
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
     color: var(--bs-body-color);
 }
 
 [data-bs-theme="dark"] .form-control:focus,
 [data-bs-theme="dark"] .form-select:focus {
-    background-color: #1f2937;
+    background-color: var(--bs-tertiary-bg);
     color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: var(--bs-secondary-color);
 }
 
 [data-bs-theme="dark"] .teamo-empty-state {
     background: rgba(var(--bs-primary-rgb), .08);
 }
+
+/* Employee dashboard */
+.teamo-dash-card { min-height: 100%; }
+.teamo-dash-chart-wrap { position: relative; min-height: 260px; }
+.teamo-dash-calendar { min-height: 320px; }
+.teamo-dash-calendar .fc { --fc-border-color: var(--bs-border-color); --fc-page-bg-color: transparent; --fc-neutral-bg-color: var(--bs-tertiary-bg); --fc-list-event-hover-bg-color: var(--bs-tertiary-bg); color: var(--bs-body-color); }
+.teamo-dash-calendar .fc .fc-toolbar-title { font-size: 1rem; }
+.teamo-dash-calendar .fc .fc-button { background: var(--bs-primary); border-color: var(--bs-primary); }
+.teamo-dash-calendar .fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--bs-primary-text-emphasis); border-color: var(--bs-primary-text-emphasis); }
+[data-bs-theme='dark'] .teamo-dash-calendar .fc-theme-standard td, [data-bs-theme='dark'] .teamo-dash-calendar .fc-theme-standard th { border-color: var(--bs-border-color); }

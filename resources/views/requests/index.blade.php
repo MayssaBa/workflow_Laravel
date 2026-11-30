@@ -62,7 +62,7 @@
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th scope="col">Sujet</th>
                             <th scope="col">Expéditeur</th>

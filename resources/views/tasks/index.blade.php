@@ -1,5 +1,6 @@
-
 @extends('layouts.admin.template')
+
+@section('title', 'Gestion des tâches')
 
 @section('content')
 
@@ -20,23 +21,6 @@
             </a>
         @endcan
     </div>
-
-    {{-- Messages --}}
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     {{-- Filtres --}}
     <div class="card shadow-sm mb-4">
@@ -231,11 +215,11 @@
                                                 @break
 
                                             @case('medium')
-                                                <span class="badge bg-info text-dark">Moyenne</span>
+                                                <span class="badge text-bg-info">Moyenne</span>
                                                 @break
 
                                             @case('high')
-                                                <span class="badge bg-warning text-dark">Élevée</span>
+                                                <span class="badge text-bg-warning">Élevée</span>
                                                 @break
 
                                             @case('urgent')

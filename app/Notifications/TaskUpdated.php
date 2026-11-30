@@ -20,10 +20,12 @@ class TaskUpdated extends Notification
     public function toDatabase(object $notifiable): array
     {
         return [
+            'type' => 'task_updated',
             'title' => 'Tâche modifiée',
-            'message' => 'La tâche "'.$this->task->title.'" a été modifiée.',
+            'message' => 'La tâche « '.$this->task->title.' » a été modifiée.',
             'task_id' => $this->task->id,
             'task_title' => $this->task->title,
+            'url' => route('tasks.show', $this->task),
         ];
     }
 }

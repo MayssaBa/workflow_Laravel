@@ -52,30 +52,17 @@ class TaskPolicy
      */
     public function updateStatus(User $user, Task $task): bool
     {
-        // Le manager peut modifier le statut de toutes les tâches.
-        if ($user->isManager()) {
-            return true;
+        if ($user->isAdmin()) {
+            return false;
         }
 
-        // L'employé peut modifier le statut de ses propres tâches.
-        return $user->isEmployee()
-            && $task->assigned_to === $user->id;
-    }
+        $task->loadMissing('project');
 
-    /**
-     * Supprimer une tâche.
-     */
-    public function delete(User $user, Task $task): bool
-    {
-        return $user->isManager();
-    }
+        if ($user->isManager()) {
+            return $user->id === $task->project?->manager_id;
+        }
 
-    /**
-     * Restaurer une tâche supprimée logiquement.
-     */
-    public function restore(User $user, Task $task): bool
-    {
-        return $user->isManager();
+        return $user->isEmployee() && $task->assigned_to === $user->id;
     }
 
     /**

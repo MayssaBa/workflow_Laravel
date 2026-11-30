@@ -14,20 +14,24 @@ class RoleMiddleware
         string ...$roles
     ): Response {
 
-        if (!$request->user()) {
+        if (! $request->user()) {
+            if ($request->expectsJson()) {
+                abort(401);
+            }
+
             return redirect()->route('login');
         }
 
-        if (!$request->user()->isActive()) {
+        if (! $request->user()->isActive()) {
             auth()->logout();
 
             return redirect()->route('login')
                 ->withErrors([
-                    'email' => 'Your account is disabled.'
+                    'email' => 'Your account is disabled.',
                 ]);
         }
 
-        if (!in_array($request->user()->role, $roles)) {
+        if (! in_array($request->user()->role, $roles)) {
             abort(403);
         }
 

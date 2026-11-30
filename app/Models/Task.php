@@ -22,6 +22,7 @@ class Task extends Model
         'created_by',
         'status',
         'blocked_reason',
+        'completed_at',
         'priority',
         'due_date',
     ];
@@ -30,6 +31,7 @@ class Task extends Model
     {
         return [
             'due_date' => 'date',
+            'completed_at' => 'datetime',
         ];
     }
 

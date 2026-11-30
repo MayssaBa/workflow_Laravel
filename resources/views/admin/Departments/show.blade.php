@@ -38,7 +38,7 @@
             @if ($department->teams->isNotEmpty())
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th>Nom</th>
                                 <th>Nombre d'employés</th>

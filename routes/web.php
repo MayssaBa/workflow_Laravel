@@ -3,6 +3,10 @@
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IssueController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RequestController;
@@ -18,9 +22,8 @@ Route::middleware(['auth', 'active', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('dashboard.admin');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'show'])
+            ->name('dashboard');
 
         // Gestion des employés
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
@@ -42,9 +45,11 @@ Route::middleware(['auth', 'active', 'role:manager'])
     ->name('manager.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('dashboard.manager');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'show'])
+            ->name('dashboard');
+
+        Route::get('/dashboard/calendar', [DashboardController::class, 'managerCalendar'])
+            ->name('dashboard.calendar');
     });
 
 // ==========================================
@@ -56,15 +61,16 @@ Route::middleware(['auth', 'active', 'role:employee'])
     ->name('employee.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('dashboard.employee');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'show'])
+            ->name('dashboard');
     });
 
 // ==========================================
 // ÉTAPE 2 – DEV B : PROJETS
 // ==========================================
+
 Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
+
     Route::get('/projects/create', [ProjectController::class, 'create'])
         ->name('projects.create');
 
@@ -88,6 +94,7 @@ Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
 });
 
 Route::middleware(['auth', 'active', 'role:admin,manager,employee'])->group(function () {
+
     Route::get('/projects', [ProjectController::class, 'index'])
         ->name('projects.index');
 
@@ -143,7 +150,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Modifier uniquement le statut d'une tâche
     Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])
-        ->name('tasks.updateStatus');
+        ->name('tasks.status.update');
 });
 
 // ==========================================
@@ -171,9 +178,65 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
+// ÉTAPE 4 - DEV B : SIGNALEMENTS
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::get('/issues', [IssueController::class, 'index'])
+        ->name('issues.index');
+
+    Route::patch('/issues/{issue}/resolve', [IssueController::class, 'resolve'])
+        ->name('issues.resolve');
+});
+
+// ==========================================
+// ÉTAPE 5 - DEV B : COMMENTAIRES
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])
+        ->name('comments.store');
+
+    Route::delete('/tasks/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+});
+
+// ==========================================
+// ÉTAPE 6 - DEV B : NOTIFICATIONS
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->name('notifications.readAll');
+
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+        ->name('notifications.destroy');
+});
+
+// ==========================================
+// ÉTAPE 7 - DEV B : DASHBOARD EMPLOYÉ
+// ==========================================
+
+Route::middleware(['auth', 'active', 'role:employee'])->group(function () {
+    Route::get('/dashboard/calendar', [DashboardController::class, 'employeeCalendar'])
+        ->name('dashboard.calendar');
+});
+
+// ==========================================
 // ÉTAPE 3 – DEV B : DEMANDES
 // ==========================================
+
 Route::middleware(['auth', 'active'])->group(function () {
+
     Route::get('/requests', [RequestController::class, 'index'])
         ->name('requests.index');
 

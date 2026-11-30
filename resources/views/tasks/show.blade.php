@@ -14,22 +14,6 @@
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="card shadow-sm mb-4">
         <div class="card-header">
             <h5 class="mb-0">Informations générales</h5>
@@ -116,67 +100,40 @@
             </div>
 
             <div class="card-body">
-
-                <form action="{{ route('tasks.updateStatus', $task) }}" method="POST">
+                <form action="{{ route('tasks.status.update', $task) }}" method="POST">
                     @csrf
                     @method('PATCH')
 
-                    <div class="mb-3">
-                        <label for="status" class="form-label">
-                            Nouveau statut
-                        </label>
+                    <div class="row g-3">
+                        <x-form.select
+                            field="status"
+                            label="Nouveau statut"
+                            :options="collect(\App\Enums\TaskStatus::cases())->mapWithKeys(fn ($status) => [$status->value => $status->label()])->all()"
+                            :selected="old('status', $task->status instanceof \BackedEnum ? $task->status->value : $task->status)"
+                            :required="true"
+                            col="12"
+                        />
 
-                        <select name="status" id="status" class="form-select" required>
-                            <option value="todo"
-                                {{ old('status', $task->status) === 'todo' ? 'selected' : '' }}>
-                                À faire
-                            </option>
+                        <div class="col-12" id="blockedReasonContainer">
+                            <x-form.textarea
+                                field="blocked_reason"
+                                label="Justification du blocage"
+                                :value="old('blocked_reason', $task->blocked_reason)"
+                                :rows="4"
+                                maxlength="5000"
+                                placeholder="Expliquez pourquoi cette tâche est bloquée..."
+                                help="Obligatoire lorsque le statut est « Bloquée »."
+                            />
+                        </div>
 
-                            <option value="in_progress"
-                                {{ old('status', $task->status) === 'in_progress' ? 'selected' : '' }}>
-                                En cours
-                            </option>
-
-                            <option value="blocked"
-                                {{ old('status', $task->status) === 'blocked' ? 'selected' : '' }}>
-                                Bloquée
-                            </option>
-
-                            <option value="done"
-                                {{ old('status', $task->status) === 'done' ? 'selected' : '' }}>
-                                Terminée
-                            </option>
-                        </select>
+                        <div class="col-12">
+                            <x-form.submit label="Enregistrer le statut" />
+                        </div>
                     </div>
-
-                    <div class="mb-3" id="blockedReasonContainer">
-                        <label for="blocked_reason" class="form-label">
-                            Justification du blocage
-                        </label>
-
-                        <textarea
-                            name="blocked_reason"
-                            id="blocked_reason"
-                            class="form-control"
-                            rows="4"
-                            maxlength="5000"
-                            placeholder="Expliquez pourquoi cette tâche est bloquée..."
-                        >{{ old('blocked_reason', $task->blocked_reason) }}</textarea>
-
-                        <small class="text-body-secondary">
-                            Obligatoire lorsque le statut est « Bloquée ».
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Enregistrer le statut
-                    </button>
                 </form>
-
             </div>
         </div>
     @endcan
-
     @can('update', $task)
         <a href="{{ route('tasks.edit', $task) }}" class="btn btn-warning mb-3">
             Modifier la tâche
@@ -197,6 +154,128 @@
             </button>
         </form>
     @endcan
+
+    <div id="task-issues" class="card shadow-sm mt-4 mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <h5 class="mb-0">Signalements</h5>
+        </div>
+
+        <div class="card-body">
+            @if($task->issues->isNotEmpty())
+                <div class="d-flex flex-column gap-3">
+                    @foreach($task->issues as $issue)
+                        @php
+                            $issueStatus = $issue->status instanceof \BackedEnum ? $issue->status->value : $issue->status;
+                            $isOpenIssue = in_array($issueStatus, \App\Enums\IssueStatus::openValues(), true);
+                        @endphp
+                        <div class="border rounded p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div class="fw-semibold">{{ $issue->reporter?->name ?? 'Utilisateur inconnu' }}</div>
+                                @if($isOpenIssue)
+                                    <span class="badge bg-danger">Ouvert</span>
+                                @else
+                                    <span class="badge bg-success">Résolu</span>
+                                @endif
+                            </div>
+                            <p class="mb-2">{{ $issue->description ?: 'Aucune description' }}</p>
+                            <div class="small text-body-secondary">
+                                Signalé le {{ $issue->created_at?->format('d/m/Y H:i') ?? '—' }}
+                                @if(!$isOpenIssue)
+                                    · Résolu par {{ $issue->resolver?->name ?? 'Utilisateur inconnu' }}
+                                    le {{ $issue->resolved_at?->format('d/m/Y H:i') ?? '—' }}
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <x-ui.empty-state
+                    icon="bi-check-circle"
+                    title="Aucun signalement"
+                    text="Les signalements liés à cette tâche apparaîtront ici."
+                />
+            @endif
+        </div>
+    </div>
+
+    <div id="task-comments" class="card shadow-sm mt-4 mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+            <h5 class="mb-0">Commentaires ({{ $task->comments->count() }})</h5>
+        </div>
+
+        <div class="card-body">
+            @if($task->comments->isNotEmpty())
+                <div class="d-flex flex-column gap-3 mb-4">
+                    @foreach($task->comments->sortBy('created_at') as $comment)
+                        <div class="border rounded p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div class="d-flex align-items-start gap-2">
+                                    <x-ui.avatar :user="$comment->user" size="sm" />
+                                    <div>
+                                        <div class="fw-semibold">{{ $comment->user?->name ?? 'Utilisateur supprimé' }}</div>
+                                        <div class="small text-body-secondary">{{ $comment->created_at?->format('d/m/Y H:i') }}</div>
+                                    </div>
+                                </div>
+
+                                @can('delete', $comment)
+                                    <div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteCommentModal{{ $comment->id }}"
+                                        >
+                                            Supprimer
+                                        </button>
+                                        <x-ui.modal
+                                            :id="'deleteCommentModal'.$comment->id"
+                                            title="Supprimer le commentaire"
+                                            description="Voulez-vous vraiment supprimer ce commentaire ?"
+                                            :form-action="route('comments.destroy', $comment)"
+                                            method="DELETE"
+                                            confirm-label="Supprimer"
+                                            confirm-variant="danger"
+                                        />
+                                    </div>
+                                @endcan
+                            </div>
+
+                            <p class="mb-0 mt-3">{!! nl2br(e($comment->body)) !!}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="mb-4">
+                    <x-ui.empty-state
+                        icon="bi-chat-left-text"
+                        title="Aucun commentaire pour le moment"
+                        text="Les commentaires de cette tâche apparaîtront ici."
+                    />
+                </div>
+            @endif
+
+            @can('create', [\App\Models\Comment::class, $task])
+                <form action="{{ route('comments.store', $task) }}" method="POST">
+                    @csrf
+
+                    <x-form.textarea
+                        field="body"
+                        label="Ajouter un commentaire"
+                        :value="old('body')"
+                        :rows="4"
+                        :required="true"
+                        maxlength="1000"
+                        placeholder="Écrivez votre commentaire..."
+                        col="12"
+                    />
+
+                    <x-form.submit label="Publier le commentaire" />
+                </form>
+            @endcan
+        </div>
+    </div>
 
     <div id="task-history" class="card shadow-sm mt-4 mb-4">
         <div class="card-header d-flex align-items-center gap-2">

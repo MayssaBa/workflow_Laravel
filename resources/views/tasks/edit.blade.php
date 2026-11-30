@@ -1,5 +1,7 @@
 @extends('layouts.admin.template')
 
+@section('title', 'Modifier la tâche')
+
 @section('content')
 
     <div class="container-fluid">
@@ -11,17 +13,6 @@
                 Retour aux détails
             </a>
         </div>
-
-        {{-- Erreurs de validation --}}
-        @if($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         @php
             $selectedProject = $projects->firstWhere('id', old('project_id', $task->project_id));

@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\IssueStatus;
+use App\Enums\TaskStatus;
 use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskStatusRequest;
+use App\Models\Issue;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskHistory;
 use App\Models\User;
 use App\Notifications\TaskAssigned;
+use App\Notifications\TaskBlocked;
 use App\Notifications\TaskUpdated;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TaskController extends Controller
@@ -140,6 +145,9 @@ class TaskController extends Controller
             'assignee',
             'creator',
             'histories.user',
+            'issues.reporter',
+            'issues.resolver',
+            'comments.user',
         ]);
 
         TaskHistory::primeNameMaps($task->histories);
@@ -205,37 +213,53 @@ class TaskController extends Controller
     /**
      * Modifier le statut d'une tâche.
      */
-    public function updateStatus(Request $request, Task $task): RedirectResponse
+    public function updateStatus(UpdateTaskStatusRequest $request, Task $task): RedirectResponse
     {
         Gate::authorize('updateStatus', $task);
 
-        $validated = $request->validate([
-            'status' => [
-                'required',
-                Rule::in(['todo', 'in_progress', 'blocked', 'done']),
-            ],
-            'blocked_reason' => [
-                'required_if:status,blocked',
-                'nullable',
-                'string',
-                'max:5000',
-            ],
-        ], [
-            'blocked_reason.required_if' => 'Vous devez expliquer pourquoi cette tâche est bloquée.',
-            'blocked_reason.max' => 'La justification ne doit pas dépasser 5000 caractères.',
-        ]);
+        $validated = $request->validated();
+        $status = TaskStatus::from($validated['status']);
 
-        $task->update([
-            'status' => $validated['status'],
-            'blocked_reason' => $validated['status'] === 'blocked'
-                ? $validated['blocked_reason']
-                : null,
-        ]);
+        DB::transaction(function () use ($request, $task, $validated, $status): void {
+            $task->update([
+                'status' => $status->value,
+                'blocked_reason' => $status === TaskStatus::BLOCKED
+                    ? $validated['blocked_reason']
+                    : null,
+                'completed_at' => $status === TaskStatus::DONE
+                    ? now()
+                    : null,
+            ]);
 
-        return back()->with(
-            'success',
-            'Statut de la tâche mis à jour.'
-        );
+            if ($status !== TaskStatus::BLOCKED) {
+                return;
+            }
+
+            $task->loadMissing('project.manager');
+
+            $hasOpenIssue = $task->issues()
+                ->whereIn('status', IssueStatus::openValues())
+                ->exists();
+
+            if ($hasOpenIssue) {
+                return;
+            }
+
+            $issue = Issue::query()->create([
+                'task_id' => $task->id,
+                'user_id' => $request->user()->id,
+                'description' => $validated['blocked_reason'],
+                'status' => IssueStatus::OPEN,
+            ]);
+
+            $manager = $task->project?->manager;
+
+            if ($manager && $manager->id !== $request->user()->id) {
+                $manager->notify(new TaskBlocked($task, $issue, $request->user()));
+            }
+        });
+
+        return back()->with('success', 'Statut de la tâche mis à jour.');
     }
 
     /**
