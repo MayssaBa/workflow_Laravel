@@ -24,6 +24,14 @@ class EmailVerificationTest extends TestCase
             ->assertSee('Vérifiez votre adresse e-mail');
     }
 
+    public function test_unverified_user_is_redirected_to_verification_notice(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertRedirect(route('verification.notice'));
+    }
+
     public function test_email_can_be_verified(): void
     {
         $user = User::factory()->unverified()->create();

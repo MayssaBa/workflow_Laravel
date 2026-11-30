@@ -16,7 +16,7 @@
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/teamo.css') }}" rel="stylesheet">
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         try {
             const savedTheme = localStorage.getItem('teamo-theme');
             const preference = savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'auto'

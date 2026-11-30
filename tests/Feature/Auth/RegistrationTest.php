@@ -39,6 +39,21 @@ class RegistrationTest extends TestCase
         ]);
     }
 
+    public function test_registration_rejects_password_shorter_than_eight_characters(): void
+    {
+        $response = $this->from('/register')->followingRedirects()->post('/register', [
+            'name' => 'Test User',
+            'email' => 'short-password@example.com',
+            'password' => 'short7!',
+            'password_confirmation' => 'short7!',
+        ]);
+
+        $this->assertGuest();
+        $response->assertOk()
+            ->assertSee('id="password-error"', false);
+        $this->assertDatabaseMissing('users', ['email' => 'short-password@example.com']);
+    }
+
     public function test_registration_rejects_unconfirmed_password_and_shows_field_error(): void
     {
         $response = $this->from('/register')->followingRedirects()->post('/register', [

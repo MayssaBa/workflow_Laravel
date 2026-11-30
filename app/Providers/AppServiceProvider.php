@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Models\Task;
 use App\Observers\TaskObserver;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,6 +19,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Password::defaults(fn () => Password::min(8));
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Task::observe(TaskObserver::class);
 
         View::composer(['layouts.admin.topbar', 'layouts.admin.navbar'], function ($view): void {

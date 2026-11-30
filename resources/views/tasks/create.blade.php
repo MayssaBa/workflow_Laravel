@@ -172,7 +172,7 @@
     </div>
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     const employeesByProject = {{ Illuminate\Support\Js::from($employeesByProject) }};
     const manageableProjectIds = {{ Illuminate\Support\Js::from($manageableProjectIds) }};
     const projectBaseUrl = {{ Illuminate\Support\Js::from(route('projects.index')) }};

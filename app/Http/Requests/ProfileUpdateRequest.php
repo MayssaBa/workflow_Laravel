@@ -35,4 +35,18 @@ class ProfileUpdateRequest extends FormRequest
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
+
+    /**
+     * Custom validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'avatar.image' => 'Le champ photo de profil doit être une image.',
+            'avatar.mimes' => 'Le champ photo de profil doit être un fichier de type :values.',
+            'avatar.max' => 'La taille du fichier photo de profil ne doit pas dépasser 2048 kilo-octets.',
+        ];
+    }
 }

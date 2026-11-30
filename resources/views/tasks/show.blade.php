@@ -144,7 +144,7 @@
         <form action="{{ route('tasks.destroy', $task) }}"
             method="POST"
             class="d-inline"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer cette tâche ?')">
+            data-teamo-confirm="Voulez-vous vraiment supprimer cette tâche ?">
 
             @csrf
             @method('DELETE')
@@ -336,7 +336,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     document.addEventListener('DOMContentLoaded', function () {
 
         const status = document.getElementById('status');

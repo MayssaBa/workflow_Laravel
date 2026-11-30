@@ -54,6 +54,8 @@ class ProfileController extends Controller
             'password' => $request->validated()['password'],
         ]);
 
+        $request->session()->regenerate();
+
         return redirect()->route('profile.edit')
             ->with('success', 'Mot de passe modifié.');
     }
