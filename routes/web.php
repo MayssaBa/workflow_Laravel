@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IssueController;
@@ -254,6 +255,16 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::patch('/requests/{internal_request}/close', [RequestController::class, 'close'])
         ->name('requests.close');
+});
+
+// ==========================================
+// ASSISTANT IA
+// ==========================================
+
+Route::middleware(['auth', 'active'])->group(function () {
+
+    Route::get('/assistant', [AssistantController::class, 'index'])
+        ->name('assistant.index');
 });
 
 // ==========================================

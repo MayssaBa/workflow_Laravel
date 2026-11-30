@@ -69,10 +69,15 @@
                                             <span class="badge text-bg-primary">Non lue</span>
                                         @endif
                                     </div>
-                                    <a href="{{ route('notifications.read', $notification->id) }}"
-                                        class="text-decoration-none text-reset {{ $notification->read_at ? '' : 'fw-semibold' }}">
-                                        {{ $message }}
-                                    </a>
+                                    <form action="{{ route('notifications.read', $notification->id) }}" method="POST"
+                                        class="m-0">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                            class="btn btn-link p-0 text-start text-decoration-none text-reset {{ $notification->read_at ? '' : 'fw-semibold' }}">
+                                            {{ $message }}
+                                        </button>
+                                    </form>
                                     <div class="small text-body-secondary mt-1">
                                         {{ $notification->created_at?->locale('fr')->diffForHumans() ?? '—' }}
                                     </div>
