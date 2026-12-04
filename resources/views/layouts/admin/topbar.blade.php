@@ -51,11 +51,16 @@
                                 $data = is_array($notification->data) ? $notification->data : [];
                                 $message = $data['message'] ?? $data['title'] ?? 'Nouvelle notification';
                             @endphp
-                            <a href="{{ route('notifications.read', $notification->id) }}"
-                                class="list-group-item list-group-item-action {{ $notification->read_at ? '' : 'fw-semibold' }}">
-                                <div class="small">{{ \Illuminate\Support\Str::limit($message, 90) }}</div>
-                                <div class="text-body-secondary small">{{ $notification->created_at?->locale('fr')->diffForHumans() }}</div>
-                            </a>
+                            <form action="{{ route('notifications.read', $notification->id) }}" method="POST"
+                                class="m-0">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                    class="list-group-item list-group-item-action w-100 text-start border-0 {{ $notification->read_at ? '' : 'fw-semibold' }}">
+                                    <div class="small">{{ \Illuminate\Support\Str::limit($message, 90) }}</div>
+                                    <div class="text-body-secondary small">{{ $notification->created_at?->locale('fr')->diffForHumans() }}</div>
+                                </button>
+                            </form>
                         @empty
                             <div class="px-3 py-3 text-body-secondary small">Aucune notification</div>
                         @endforelse

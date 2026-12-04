@@ -47,6 +47,10 @@
                 <x-alert type="danger">{{ session('error') }}</x-alert>
             @endif
 
+            @if (session('warning'))
+                <x-alert type="warning">{{ session('warning') }}</x-alert>
+            @endif
+
             @if ($errors->any())
                 <x-alert type="danger">
                     <p class="fw-semibold mb-1">Le formulaire contient des erreurs :</p>
@@ -61,6 +65,16 @@
             @yield('content')
         </div>
     </main>
+
+    @auth
+        @unless (request()->routeIs('assistant.*'))
+            <a href="{{ route('assistant.index') }}" class="teamo-ai-launcher" title="Assistant IA"
+                aria-label="Ouvrir l'assistant IA">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                <span class="teamo-ai-launcher__tip" aria-hidden="true">Assistant IA</span>
+            </a>
+        @endunless
+    @endauth
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"

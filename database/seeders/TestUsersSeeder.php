@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class TestUsersSeeder extends Seeder
 {
@@ -16,6 +16,7 @@ class TestUsersSeeder extends Seeder
                 'password' => 'Password123!',
                 'role' => 'admin',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -26,6 +27,7 @@ class TestUsersSeeder extends Seeder
                 'password' => 'Password123!',
                 'role' => 'manager',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -36,6 +38,7 @@ class TestUsersSeeder extends Seeder
                 'password' => 'Password123!',
                 'role' => 'employee',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
     }

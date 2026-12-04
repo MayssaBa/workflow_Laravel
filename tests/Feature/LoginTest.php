@@ -48,4 +48,16 @@ class LoginTest extends TestCase
             ->assertSessionHasErrors(['email' => 'Ces identifiants ne correspondent pas à nos enregistrements.']);
         $this->assertGuest();
     }
+
+    public function test_unverified_user_can_still_log_in(): void
+    {
+        $user = User::factory()->unverified()->create(['role' => 'employee', 'is_active' => true]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('employee.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($user);
+    }
 }
