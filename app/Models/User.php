@@ -13,29 +13,32 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 #[Fillable([
     'name',
     'email',
     'password',
     'phone',
-    'avatar_path',
+    'profile_photo_path',
     'role',
     'team_id',
     'is_active',
 ])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
+    use HasFactory, Notifiable, MustVerifyEmailTrait;
     protected $table = 'users';
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_otp_expires_at' => 'datetime',
+            'email_otp_attempts' => 'integer',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
@@ -48,11 +51,10 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar_path
-            ? Storage::disk('public')->url($this->avatar_path)
+        return $this->profile_photo_path
+            ? Storage::disk('public')->url($this->profile_photo_path)
             : null;
     }
-
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'team_id');

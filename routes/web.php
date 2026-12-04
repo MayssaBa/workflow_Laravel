@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 // ADMINISTRATION
 // ==========================================
 
-Route::middleware(['auth', 'active', 'role:admin'])
+Route::middleware(['auth', 'active', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -26,7 +26,6 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
 
-        // Gestion des employés
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
             ->name('employees.activate');
 
@@ -41,7 +40,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
 // MANAGER
 // ==========================================
 
-Route::middleware(['auth', 'active', 'role:manager'])
+Route::middleware(['auth', 'active', 'verified', 'role:manager'])
     ->prefix('manager')
     ->name('manager.')
     ->group(function () {
@@ -57,7 +56,7 @@ Route::middleware(['auth', 'active', 'role:manager'])
 // EMPLOYEE
 // ==========================================
 
-Route::middleware(['auth', 'active', 'role:employee'])
+Route::middleware(['auth', 'active', 'verified', 'role:employee'])
     ->prefix('employee')
     ->name('employee.')
     ->group(function () {
@@ -67,10 +66,10 @@ Route::middleware(['auth', 'active', 'role:employee'])
     });
 
 // ==========================================
-// ÉTAPE 2 – DEV B : PROJETS
+// PROJECTS
 // ==========================================
 
-Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
+Route::middleware(['auth', 'active', 'verified', 'role:manager'])->group(function () {
 
     Route::get('/projects/create', [ProjectController::class, 'create'])
         ->name('projects.create');
@@ -94,7 +93,7 @@ Route::middleware(['auth', 'active', 'role:manager'])->group(function () {
         ->name('projects.members.destroy');
 });
 
-Route::middleware(['auth', 'active', 'role:admin,manager,employee'])->group(function () {
+Route::middleware(['auth', 'active', 'verified', 'role:admin,manager,employee'])->group(function () {
 
     Route::get('/projects', [ProjectController::class, 'index'])
         ->name('projects.index');
@@ -104,7 +103,7 @@ Route::middleware(['auth', 'active', 'role:admin,manager,employee'])->group(func
 });
 
 // ==========================================
-// PAGE D'ACCUEIL
+// HOME
 // ==========================================
 
 Route::get('/', function () {
@@ -112,10 +111,10 @@ Route::get('/', function () {
 });
 
 // ==========================================
-// REDIRECTION DU DASHBOARD
+// DASHBOARD REDIRECTION
 // ==========================================
 
-Route::middleware(['auth', 'active'])
+Route::middleware(['auth', 'active', 'verified'])
     ->get('/dashboard', function () {
 
         $user = auth()->user();
@@ -133,10 +132,10 @@ Route::middleware(['auth', 'active'])
     })->name('dashboard');
 
 // ==========================================
-// GESTION DES TACHES
+// TASKS
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::resource('tasks', TaskController::class)
         ->only([
@@ -149,16 +148,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             'destroy',
         ]);
 
-    // Modifier uniquement le statut d'une tâche
     Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])
         ->name('tasks.status.update');
 });
 
 // ==========================================
-// PROFIL UTILISATEUR
+// USER PROFILE
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
@@ -169,20 +167,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->name('profile.password.update');
 
-    // Delete profile photo
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])
         ->name('profile.avatar.destroy');
 
-    // Delete account
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
 
 // ==========================================
-// ÉTAPE 4 - DEV B : SIGNALEMENTS
+// ISSUES
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/issues', [IssueController::class, 'index'])
         ->name('issues.index');
@@ -192,10 +188,10 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
-// ÉTAPE 5 - DEV B : COMMENTAIRES
+// COMMENTS
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])
         ->name('comments.store');
@@ -205,10 +201,10 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
-// ÉTAPE 6 - DEV B : NOTIFICATIONS
+// NOTIFICATIONS
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
@@ -224,19 +220,20 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
-// ÉTAPE 7 - DEV B : DASHBOARD EMPLOYÉ
+// EMPLOYEE CALENDAR
 // ==========================================
 
-Route::middleware(['auth', 'active', 'role:employee'])->group(function () {
+Route::middleware(['auth', 'active', 'verified', 'role:employee'])->group(function () {
+
     Route::get('/dashboard/calendar', [DashboardController::class, 'employeeCalendar'])
         ->name('dashboard.calendar');
 });
 
 // ==========================================
-// ÉTAPE 3 – DEV B : DEMANDES
+// REQUESTS
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/requests', [RequestController::class, 'index'])
         ->name('requests.index');
@@ -246,6 +243,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/requests', [RequestController::class, 'store'])
         ->name('requests.store');
+
+    Route::get('/requests/{internal_request}/attachment', [RequestController::class, 'downloadAttachment'])
+        ->name('requests.attachment');
 
     Route::get('/requests/{internal_request}', [RequestController::class, 'show'])
         ->name('requests.show');
@@ -258,17 +258,17 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ==========================================
-// ASSISTANT IA
+// AI ASSISTANT
 // ==========================================
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     Route::get('/assistant', [AssistantController::class, 'index'])
         ->name('assistant.index');
 });
 
 // ==========================================
-// AUTHENTIFICATION
+// AUTHENTICATION ROUTES
 // ==========================================
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

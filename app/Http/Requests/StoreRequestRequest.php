@@ -45,7 +45,7 @@ class StoreRequestRequest extends FormRequest
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $sender = $this->user();
 
-                    if ($sender === null || ! is_numeric($value)) {
+                    if ($sender === null || !is_numeric($value)) {
                         return;
                     }
 
@@ -57,13 +57,22 @@ class StoreRequestRequest extends FormRequest
                         default => [],
                     };
 
-                    if ($recipient === null
-                        || ! $recipient->isActive()
-                        || ! in_array($recipient->role, $allowedRoles, true)
-                        || $recipient->id === $sender->id) {
+                    if (
+                        $recipient === null
+                        || !$recipient->isActive()
+                        || !in_array($recipient->role, $allowedRoles, true)
+                        || $recipient->id === $sender->id
+                    ) {
                         $fail('Le destinataire sélectionné est invalide.');
                     }
                 },
+            ],
+
+            'attachment' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf,doc,docx',
+                'max:10240',
             ],
         ];
     }
@@ -84,6 +93,9 @@ class StoreRequestRequest extends FormRequest
             'message.max' => 'Le message ne doit pas dépasser 5000 caractères.',
             'recipient_id.required' => 'Le destinataire est obligatoire.',
             'recipient_id.integer' => 'Le destinataire sélectionné est invalide.',
+            'attachment.file' => 'Le fichier joint est invalide.',
+            'attachment.mimes' => 'Le fichier doit être une image (JPG, PNG, WEBP) ou un document (PDF, DOC, DOCX).',
+            'attachment.max' => 'Le fichier ne doit pas dépasser 10 Mo.',
         ];
     }
 
@@ -98,6 +110,7 @@ class StoreRequestRequest extends FormRequest
             'subject' => 'sujet',
             'message' => 'message',
             'recipient_id' => 'destinataire',
+            'attachment' => 'fichier joint',
         ];
     }
 }

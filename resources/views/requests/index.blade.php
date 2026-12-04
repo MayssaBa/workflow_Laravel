@@ -21,15 +21,15 @@
     <ul class="nav nav-pills mb-4" aria-label="Type de demandes">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'received' ? 'active' : '' }}"
-                href="{{ route('requests.index', ['tab' => 'received', 'status' => $status]) }}"
-                @if ($tab === 'received') aria-current="page" @endif>
+                href="{{ route('requests.index', ['tab' => 'received', 'status' => $status]) }}" @if ($tab === 'received')
+                aria-current="page" @endif>
                 Reçues
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'sent' ? 'active' : '' }}"
-                href="{{ route('requests.index', ['tab' => 'sent', 'status' => $status]) }}"
-                @if ($tab === 'sent') aria-current="page" @endif>
+                href="{{ route('requests.index', ['tab' => 'sent', 'status' => $status]) }}" @if ($tab === 'sent')
+                aria-current="page" @endif>
                 Envoyées
             </a>
         </li>
@@ -41,13 +41,13 @@
                 <input type="hidden" name="tab" value="{{ $tab }}">
 
                 @php
-                    $statusOptions = collect($statuses)->mapWithKeys(fn ($status) => [
+                    $statusOptions = collect($statuses)->mapWithKeys(fn($status) => [
                         $status->value => $status->label(),
                     ])->all();
                 @endphp
 
-                <x-form.select field="status" label="Statut" :options="$statusOptions"
-                    placeholder="Tous les statuts" :selected="$status" col="4" />
+                <x-form.select field="status" label="Statut" :options="$statusOptions" placeholder="Tous les statuts"
+                    :selected="$status" col="4" />
 
                 <div class="col-md-2">
                     <x-form.submit label="Filtrer" variant="outline-primary" />
@@ -68,6 +68,7 @@
                             <th scope="col">Expéditeur</th>
                             <th scope="col">Destinataire</th>
                             <th scope="col">Statut</th>
+                            <th scope="col">Lecture</th>
                             <th scope="col">Réponses</th>
                             <th scope="col">Date</th>
                             <th scope="col" class="text-end">Actions</th>
@@ -80,6 +81,13 @@
                                 <td>{{ App\Models\InternalRequest::participantName($item->sender) }}</td>
                                 <td>{{ App\Models\InternalRequest::participantName($item->recipient) }}</td>
                                 <td><x-status-badge :status="$item->status" /></td>
+                                <td>
+                                    @if ($item->read_at)
+                                        <span class="badge bg-success">Consultée</span>
+                                    @else
+                                        <span class="badge bg-warning text-dark">Non consultée</span>
+                                    @endif
+                                </td>
                                 <td>{{ $item->replies_count }}</td>
                                 <td>{{ $item->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td class="text-end text-nowrap">
@@ -92,7 +100,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="8">
                                     <x-ui.empty-state icon="bi-chat-left-text" title="Aucune demande"
                                         text="Aucune demande ne correspond à votre sélection.">
                                         @can('create', App\Models\InternalRequest::class)

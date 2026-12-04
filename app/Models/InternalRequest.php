@@ -17,7 +17,14 @@ class InternalRequest extends Model
     /** @use HasFactory<InternalRequestFactory> */
     use HasFactory;
 
-    protected $fillable = ['sender_id', 'recipient_id', 'subject', 'message', 'status'];
+    protected $fillable = [
+        'sender_id',
+        'recipient_id',
+        'subject',
+        'message',
+        'status',
+        'attachment_path',
+    ];
 
     protected function casts(): array
     {
@@ -32,7 +39,7 @@ class InternalRequest extends Model
             return 'Utilisateur supprimé';
         }
 
-        return $user->name.($user->isActive() ? '' : ' (désactivé)');
+        return $user->name . ($user->isActive() ? '' : ' (désactivé)');
     }
 
     public function sender(): BelongsTo
