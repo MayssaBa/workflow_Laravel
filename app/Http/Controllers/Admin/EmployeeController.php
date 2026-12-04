@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\EmployeeAccountCreatedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
+use Throwable;
 
 class EmployeeController extends Controller
 {
@@ -55,11 +58,11 @@ class EmployeeController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'lowercase', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => ['required', 'confirmed', PasswordRule::defaults()],
             'team_id' => ['nullable', 'exists:teams,id'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -69,9 +72,32 @@ class EmployeeController extends Controller
             'team_id' => $validated['team_id'] ?? null,
         ]);
 
-        return redirect()
+        $user->email_verified_at = now();
+        $user->save();
+
+        $emailSent = true;
+
+        try {
+            $token = Password::broker()->createToken($user);
+
+            $user->notify(new EmployeeAccountCreatedNotification($token));
+        } catch (Throwable $exception) {
+            report($exception);
+            $emailSent = false;
+        }
+
+        $response = redirect()
             ->route('admin.employees.index')
             ->with('success', 'Employé ajouté avec succès.');
+
+        if (! $emailSent) {
+            return $response->with(
+                'warning',
+                "L'employé a été créé, mais l'e-mail de définition du mot de passe n'a pas pu être envoyé."
+            );
+        }
+
+        return $response;
     }
 
     /**
@@ -123,7 +149,7 @@ class EmployeeController extends Controller
             ],
             'phone' => ['nullable', 'string', 'max:20'],
             'team_id' => ['nullable', 'exists:teams,id'],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
+            'password' => ['nullable', 'confirmed', PasswordRule::defaults()],
         ]);
 
         $employee->name = $validated['name'];

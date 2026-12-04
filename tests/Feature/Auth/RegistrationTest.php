@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -68,5 +69,23 @@ class RegistrationTest extends TestCase
             ->assertSee('id="password-error"', false)
             ->assertSee('La confirmation du champ mot de passe ne correspond pas.');
         $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
+    }
+
+    public function test_registration_does_not_send_verification_email_and_user_can_access_dashboard(): void
+    {
+        Notification::fake();
+
+        $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'new-user@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticated();
+        $this->get(route('dashboard'))->assertRedirect(route('employee.dashboard', absolute: false));
+        $this->get(route('employee.dashboard'))->assertOk();
+
+        Notification::assertNothingSent();
     }
 }

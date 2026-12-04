@@ -47,6 +47,10 @@
                 <x-alert type="danger">{{ session('error') }}</x-alert>
             @endif
 
+            @if (session('warning'))
+                <x-alert type="warning">{{ session('warning') }}</x-alert>
+            @endif
+
             @if ($errors->any())
                 <x-alert type="danger">
                     <p class="fw-semibold mb-1">Le formulaire contient des erreurs :</p>
