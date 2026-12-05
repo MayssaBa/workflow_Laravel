@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +26,13 @@ Route::middleware(['auth', 'active', 'verified', 'role:admin'])
 
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->name('dashboard');
+
+        // USER ROLE MANAGEMENT
+        Route::get('/roles', [UserRoleController::class, 'index'])
+            ->name('roles.index');
+
+        Route::patch('/roles/{user}', [UserRoleController::class, 'update'])
+            ->name('roles.update');
 
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
             ->name('employees.activate');

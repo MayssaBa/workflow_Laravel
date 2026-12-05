@@ -31,6 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, MustVerifyEmailTrait;
+
     protected $table = 'users';
 
     protected function casts(): array
@@ -55,9 +56,23 @@ class User extends Authenticatable implements MustVerifyEmail
             ? Storage::disk('public')->url($this->profile_photo_path)
             : null;
     }
+
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'team_id');
+    }
+
+    /**
+     * Roles assigned to this user.
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            RoleModel::class,
+            'role_user',
+            'user_id',
+            'role_id'
+        )->withTimestamps();
     }
 
     public function assignedTasks(): HasMany
@@ -118,5 +133,13 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isActive(): bool
     {
         return (bool) $this->is_active;
+    }
+    public function hasPermission(string $permission): bool
+    {
+        return $this->roles()
+            ->whereHas('permissions', function ($query) use ($permission) {
+                $query->where('name', $permission);
+            })
+            ->exists();
     }
 }

@@ -54,14 +54,19 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
-        $photoPath = $request->file('profile_photo')->store('profile-photos', 'public');
+        $photoPath = $request->file('profile_photo')
+            ->store('profile-photos', 'public');
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
             'profile_photo_path' => $photoPath,
+
+            // Every new account starts as an employee.
+            // Only an administrator can change this later.
             'role' => 'employee',
+
             'is_active' => true,
         ]);
 
