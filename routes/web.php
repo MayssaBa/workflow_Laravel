@@ -265,6 +265,10 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/assistant', [AssistantController::class, 'index'])
         ->name('assistant.index');
+
+    Route::post('/assistant/messages', [AssistantController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('assistant.messages.store');
 });
 
 // ==========================================

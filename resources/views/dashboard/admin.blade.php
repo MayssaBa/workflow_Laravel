@@ -29,7 +29,7 @@
         <div class="col-sm-6 col-xl-3"><a href="{{ route('admin.departments.index') }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Départements" :value="$counts['departments'] ?? 0" icon="bi-diagram-3" color="info" /></a></div>
         <div class="col-sm-6 col-xl-3"><a href="{{ route('admin.teams.index') }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Équipes" :value="$counts['teams'] ?? 0" icon="bi-person-workspace" color="success" /></a></div>
         <div class="col-sm-6 col-xl-3"><a href="{{ route('projects.index') }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Projets actifs" :value="$counts['activeProjects'] ?? 0" icon="bi-folder2-open" color="info" /></a></div>
-        <div class="col-sm-6 col-xl-3"><a href="{{ route('tasks.index', ['overdue' => 1]) }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Tâches en retard" :value="$counts['overdueTasks'] ?? 0" icon="bi-clock-history" color="danger" /></a></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card title="Tâches en retard" :value="$counts['overdueTasks'] ?? 0" icon="bi-clock-history" color="danger" /></div>
         <div class="col-sm-6 col-xl-3"><a href="{{ route('requests.index') }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Demandes ouvertes" :value="$counts['openRequests'] ?? 0" icon="bi-chat-left-text" color="warning" /></a></div>
         <div class="col-sm-6 col-xl-3"><a href="{{ route('issues.index') }}" class="text-decoration-none text-reset d-block"><x-stat-card title="Signalements ouverts" :value="$counts['openIssues'] ?? 0" icon="bi-exclamation-triangle" color="danger" /></a></div>
     </div>
