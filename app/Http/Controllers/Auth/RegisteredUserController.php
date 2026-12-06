@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\SendOtpNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -38,6 +41,12 @@ class RegisteredUserController extends Controller
                 'max:255',
                 'unique:users,email',
             ],
+            'profile_photo' => [
+                'required',
+                'image',
+                'mimes:jpeg,jpg,png,webp',
+                'max:5120',
+            ],
             'password' => [
                 'required',
                 'confirmed',
@@ -45,11 +54,19 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
+        $photoPath = $request->file('profile_photo')
+            ->store('profile-photos', 'public');
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
+            'profile_photo_path' => $photoPath,
+
+            // Every new account starts as an employee.
+            // Only an administrator can change this later.
             'role' => 'employee',
+
             'is_active' => true,
         ]);
 
@@ -57,6 +74,16 @@ class RegisteredUserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        $otp = (string) random_int(100000, 999999);
+
+        $user->forceFill([
+            'email_otp' => Hash::make($otp),
+            'email_otp_expires_at' => now()->addMinutes(5),
+            'email_otp_attempts' => 0,
+        ])->save();
+
+        $user->notify(new SendOtpNotification($otp));
+
+        return redirect()->route('verification.notice');
     }
 }
