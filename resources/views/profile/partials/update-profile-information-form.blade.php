@@ -23,16 +23,11 @@
                     <img data-avatar-preview src="{{ $user->avatar_url ?? '' }}" alt="Aperçu de la photo de profil">
                 </div>
 
-                @if ($user->avatar_path)
+                @if ($user->avatar_url)
                     <button type="button" class="btn btn-outline-danger btn-sm mt-3" data-bs-toggle="modal"
                         data-bs-target="#confirmAvatarDeletion">
                         Supprimer la photo
                     </button>
-
-                    <x-ui.modal id="confirmAvatarDeletion" title="Supprimer la photo de profil"
-                        description="Votre photo actuelle sera supprimée définitivement."
-                        :form-action="route('profile.avatar.destroy')" method="DELETE" confirm-label="Supprimer la photo"
-                        confirm-variant="danger" />
                 @endif
             </div>
         </div>
@@ -46,4 +41,11 @@
             <button type="button" class="btn btn-outline-secondary" data-unsaved-reset>Annuler</button>
         </div>
     </form>
+
+    @if ($user->avatar_url)
+        <x-ui.modal id="confirmAvatarDeletion" title="Supprimer la photo de profil"
+            description="Voulez-vous vraiment supprimer votre photo de profil ?"
+            :form-action="route('profile.avatar.destroy')" method="DELETE" confirm-label="Supprimer la photo"
+            confirm-variant="danger" />
+    @endif
 </section>

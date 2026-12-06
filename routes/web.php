@@ -37,6 +37,9 @@ Route::middleware(['auth', 'active', 'verified', 'role:admin'])
         Route::post('/employees/{employee}/activate', [EmployeeController::class, 'activate'])
             ->name('employees.activate');
 
+        Route::delete('/employees/{employee}/permanent', [EmployeeController::class, 'permanentlyDelete'])
+            ->name('employees.permanentlyDelete');
+
         Route::resource('employees', EmployeeController::class);
 
         Route::resource('departments', DepartmentController::class);
@@ -283,4 +286,4 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 // AUTHENTICATION ROUTES
 // ==========================================
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

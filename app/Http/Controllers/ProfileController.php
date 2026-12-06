@@ -30,22 +30,32 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $newPath = $request->file('avatar')->store('avatars', 'public');
+            $oldPaths = array_values(array_unique(array_filter([
+                $user->getRawOriginal('profile_photo_path'),
+                $user->getRawOriginal('avatar_path'),
+            ])));
 
-            if ($user->avatar_path) {
-                Storage::disk('public')->delete($user->avatar_path);
+            $user->forceFill(array_merge($validated, [
+                'profile_photo_path' => $newPath,
+                'avatar_path' => $newPath,
+            ]))->save();
+
+            foreach ($oldPaths as $oldPath) {
+                if ($oldPath !== $newPath) {
+                    Storage::disk('public')->delete($oldPath);
+                }
             }
 
-            $user->avatar_path = $avatarPath;
-            $message = 'Photo de profil et informations mises à jour.';
-        } else {
-            $message = 'Profil mis à jour.';
+            return redirect()->route('profile.edit')
+                ->with('success', 'Photo de profil et informations mises à jour.');
         }
 
-        $user->update($validated);
+        $user->fill($validated);
+        $user->save();
 
         return redirect()->route('profile.edit')
-            ->with('success', $message);
+            ->with('success', 'Profil mis à jour.');
     }
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
@@ -63,11 +73,19 @@ class ProfileController extends Controller
     public function destroyAvatar(Request $request): RedirectResponse
     {
         $user = $request->user();
+        $paths = array_values(array_unique(array_filter([
+            $user->getRawOriginal('profile_photo_path'),
+            $user->getRawOriginal('avatar_path'),
+        ])));
 
-        if ($user->avatar_path) {
-            Storage::disk('public')->delete($user->avatar_path);
-            $user->update(['avatar_path' => null]);
+        foreach ($paths as $path) {
+            Storage::disk('public')->delete($path);
         }
+
+        $user->forceFill([
+            'profile_photo_path' => null,
+            'avatar_path' => null,
+        ])->save();
 
         return redirect()->route('profile.edit')
             ->with('success', 'Photo de profil supprimée.');
@@ -77,8 +95,19 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        if ($user->avatar_path) {
-            Storage::disk('public')->delete($user->avatar_path);
+        if ($user->isAdmin()) {
+            return back()->withErrors([
+                'password' => "La suppression du compte administrateur n'est pas autorisée depuis le profil.",
+            ], 'userDeletion');
+        }
+
+        $paths = array_values(array_unique(array_filter([
+            $user->getRawOriginal('profile_photo_path'),
+            $user->getRawOriginal('avatar_path'),
+        ])));
+
+        foreach ($paths as $path) {
+            Storage::disk('public')->delete($path);
         }
 
         Auth::logout();

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +14,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 #[Fillable([
     'name',
@@ -30,7 +29,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, MustVerifyEmailTrait;
+    use HasFactory, MustVerifyEmailTrait, Notifiable;
 
     protected $table = 'users';
 
@@ -52,9 +51,14 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->profile_photo_path
-            ? Storage::disk('public')->url($this->profile_photo_path)
-            : null;
+        $path = $this->profile_photo_path ?: ($this->attributes['avatar_path'] ?? null);
+
+        return $path ? asset('storage/'.$path) : null;
+    }
+
+    public function getAvatarPathAttribute(): ?string
+    {
+        return $this->profile_photo_path ?: ($this->attributes['avatar_path'] ?? null);
     }
 
     public function team(): BelongsTo
@@ -134,6 +138,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return (bool) $this->is_active;
     }
+
     public function hasPermission(string $permission): bool
     {
         return $this->roles()
