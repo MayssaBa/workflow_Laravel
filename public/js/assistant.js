@@ -89,6 +89,176 @@
             return avatar;
         }
 
+        function appendInlineText(container, value) {
+            const parts = String(value).split(/(\*\*[^*]+\*\*)/g);
+
+            parts.forEach(function (part) {
+                if (part.startsWith('**') && part.endsWith('**')) {
+                    const strong = document.createElement('strong');
+                    strong.textContent = part.slice(2, -2);
+                    container.appendChild(strong);
+                    return;
+                }
+
+                container.appendChild(document.createTextNode(part));
+            });
+        }
+
+        function tableCells(line) {
+            return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (cell) {
+                return cell.trim();
+            });
+        }
+
+        function isTableSeparator(line) {
+            return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+        }
+
+        function badgeClass(value) {
+            const normalized = String(value).toLowerCase();
+
+            if (normalized.includes('bloqu')) {
+                return 'is-blocked';
+            }
+
+            if (normalized.includes('retard') || normalized.includes('urgent')) {
+                return 'is-danger';
+            }
+
+            if (normalized.includes('termin') || normalized.includes('faible')) {
+                return 'is-success';
+            }
+
+            if (normalized.includes('cours') || normalized.includes('moyenne')) {
+                return 'is-progress';
+            }
+
+            return 'is-neutral';
+        }
+
+        function shouldBadge(header) {
+            const normalized = String(header).toLowerCase();
+
+            return normalized.includes('statut') || normalized.includes('priorit');
+        }
+
+        function appendTable(container, lines) {
+            const headers = tableCells(lines[0]);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'teamo-assistant-table-wrap';
+
+            const table = document.createElement('table');
+            table.className = 'teamo-assistant-table';
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+
+            headers.forEach(function (header) {
+                const cell = document.createElement('th');
+                cell.scope = 'col';
+                cell.textContent = header;
+                headerRow.appendChild(cell);
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            lines.slice(2).forEach(function (line) {
+                if (!line.includes('|')) {
+                    return;
+                }
+
+                const row = document.createElement('tr');
+                tableCells(line).forEach(function (value, index) {
+                    const cell = document.createElement('td');
+
+                    if (shouldBadge(headers[index] || '')) {
+                        const badge = document.createElement('span');
+                        badge.className = 'teamo-assistant-response-badge ' + badgeClass(value);
+                        badge.textContent = value;
+                        cell.appendChild(badge);
+                    } else {
+                        appendInlineText(cell, value);
+                    }
+
+                    row.appendChild(cell);
+                });
+                tbody.appendChild(row);
+            });
+
+            table.appendChild(tbody);
+            wrapper.appendChild(table);
+            container.appendChild(wrapper);
+        }
+
+        function renderAssistantReply(container, text) {
+            const lines = String(text).replace(/\r/g, '').split('\n');
+            const title = document.createElement('h3');
+            title.className = 'teamo-assistant-response-title';
+            title.textContent = 'Réponse de l’assistant';
+            container.appendChild(title);
+
+            const statistics = document.createElement('div');
+            statistics.className = 'teamo-assistant-statistics';
+
+            for (let index = 0; index < lines.length; index += 1) {
+                const line = lines[index].trim();
+
+                if (!line) {
+                    continue;
+                }
+
+                if (line.startsWith('#')) {
+                    title.textContent = line.replace(/^#+\s*/, '');
+                    continue;
+                }
+
+                const statistic = line.replace(/^[-*]\s+/, '').match(/^\*\*([^*]+)\*\*\s*:\s*(.+)$/);
+                if (statistic) {
+                    const card = document.createElement('div');
+                    card.className = 'teamo-assistant-stat-card';
+
+                    const label = document.createElement('span');
+                    label.className = 'teamo-assistant-stat-label';
+                    label.textContent = statistic[1].trim();
+
+                    const value = document.createElement('strong');
+                    value.className = 'teamo-assistant-stat-value';
+                    value.textContent = statistic[2].trim();
+
+                    card.appendChild(label);
+                    card.appendChild(value);
+                    statistics.appendChild(card);
+                    continue;
+                }
+
+                if (line.includes('|') && index + 1 < lines.length && isTableSeparator(lines[index + 1])) {
+                    const tableLines = [line, lines[index + 1]];
+                    index += 2;
+
+                    while (index < lines.length && lines[index].includes('|')) {
+                        tableLines.push(lines[index]);
+                        index += 1;
+                    }
+
+                    index -= 1;
+                    appendTable(container, tableLines);
+                    continue;
+                }
+
+                const paragraph = document.createElement('p');
+                paragraph.className = container.querySelector('p')
+                    ? 'teamo-assistant-response-text'
+                    : 'teamo-assistant-response-intro';
+                appendInlineText(paragraph, line.replace(/^[-*]\s+/, ''));
+                container.appendChild(paragraph);
+            }
+
+            if (statistics.childElementCount > 0) {
+                container.insertBefore(statistics, title.nextSibling);
+            }
+        }
+
         function appendMessage(kind, text) {
             hideWelcome();
 
@@ -100,7 +270,11 @@
 
             const bubble = document.createElement('div');
             bubble.className = 'teamo-assistant-bubble';
-            bubble.textContent = text;
+            if (kind === 'assistant') {
+                renderAssistantReply(bubble, text);
+            } else {
+                bubble.textContent = text;
+            }
 
             const meta = document.createElement('div');
             meta.className = 'teamo-assistant-meta';

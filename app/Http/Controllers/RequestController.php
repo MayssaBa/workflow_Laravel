@@ -10,15 +10,13 @@ use App\Notifications\RequestReplied;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class RequestController extends Controller
 {
     use AuthorizesRequests;
 
-    /**
-     * Liste des demandes reçues et envoyées.
-     */
     public function index(Request $request): View
     {
         $this->authorize('viewAny', InternalRequest::class);
@@ -56,9 +54,6 @@ class RequestController extends Controller
         ]);
     }
 
-    /**
-     * Formulaire de création d'une demande.
-     */
     public function create(): View
     {
         $this->authorize('create', InternalRequest::class);
@@ -68,14 +63,18 @@ class RequestController extends Controller
         ]);
     }
 
-    /**
-     * Enregistrer une nouvelle demande.
-     */
     public function store(StoreRequestRequest $request): RedirectResponse
     {
         $this->authorize('create', InternalRequest::class);
 
         $validated = $request->validated();
+
+        $attachmentPath = null;
+
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')
+                ->store('request-attachments', 'local');
+        }
 
         $internalRequest = InternalRequest::create([
             'subject' => $validated['subject'],
@@ -83,6 +82,7 @@ class RequestController extends Controller
             'recipient_id' => $validated['recipient_id'],
             'sender_id' => auth()->id(),
             'status' => RequestStatus::OPEN,
+            'attachment_path' => $attachmentPath,
         ]);
 
         return redirect()
@@ -90,21 +90,59 @@ class RequestController extends Controller
             ->with('success', 'Demande envoyée avec succès.');
     }
 
-    /**
-     * Consulter une demande et son fil de réponses.
-     */
     public function show(InternalRequest $internalRequest): View
     {
         $this->authorize('view', $internalRequest);
+
+        // Mark as read only when the recipient opens the request.
+        if (
+            auth()->id() === $internalRequest->recipient_id &&
+            $internalRequest->read_at === null
+        ) {
+            $internalRequest->forceFill([
+                'read_at' => now(),
+            ])->save();
+        }
 
         $internalRequest->load(['sender', 'recipient', 'replies.user']);
 
         return view('requests.show', compact('internalRequest'));
     }
 
-    /**
-     * Ajouter une réponse à une demande.
-     */
+
+    public function downloadAttachment(InternalRequest $internalRequest)
+    {
+        $this->authorize('view', $internalRequest);
+
+        if (
+            $internalRequest->attachment_path === null ||
+            !Storage::disk('local')->exists($internalRequest->attachment_path)
+        ) {
+            abort(404, 'Fichier joint introuvable.');
+        }
+
+        $mimeType = Storage::disk('local')->mimeType(
+            $internalRequest->attachment_path
+        );
+
+        $imageTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        if (in_array($mimeType, $imageTypes, true)) {
+            return response()->file(
+                Storage::disk('local')->path($internalRequest->attachment_path)
+            );
+        }
+
+        return Storage::disk('local')->download(
+            $internalRequest->attachment_path
+        );
+    }
+
+
     public function reply(Request $request, InternalRequest $internalRequest): RedirectResponse
     {
         $this->authorize('reply', $internalRequest);
@@ -141,9 +179,6 @@ class RequestController extends Controller
         return back()->with('success', 'Réponse ajoutée avec succès.');
     }
 
-    /**
-     * Clôturer une demande.
-     */
     public function close(InternalRequest $internalRequest): RedirectResponse
     {
         $this->authorize('close', $internalRequest);
@@ -153,7 +188,6 @@ class RequestController extends Controller
         return back()->with('success', 'Demande clôturée avec succès.');
     }
 
-    /** @return array<int, string> */
     private function recipientOptions(): array
     {
         $roles = auth()->user()->isEmployee()
@@ -165,8 +199,8 @@ class RequestController extends Controller
             ->whereKeyNot(auth()->id())
             ->orderBy('name')
             ->get(['id', 'name', 'role'])
-            ->mapWithKeys(fn (User $user): array => [
-                $user->id => $user->name.' — '.($user->isAdmin() ? 'Administrateur' : 'Manager'),
+            ->mapWithKeys(fn(User $user): array => [
+                $user->id => $user->name . ' — ' . ($user->isAdmin() ? 'Administrateur' : 'Manager'),
             ])
             ->all();
     }

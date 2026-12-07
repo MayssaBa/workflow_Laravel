@@ -82,6 +82,17 @@
                                             <button type="submit" class="btn btn-sm btn-outline-success">Réactiver</button>
                                         </form>
                                     @endif
+                                    <form action="{{ route('admin.employees.permanentlyDelete', $employee) }}" method="POST" class="d-inline"
+                                        onsubmit="event.preventDefault(); if (window.confirm('ATTENTION ! Voulez-vous vraiment supprimer définitivement cet employé ?')) { this.submit(); }">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            Supprimer
+                                        </button>
+                                    </form>
+
                                 </td>
                             </tr>
                         @empty

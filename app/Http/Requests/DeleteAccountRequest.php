@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\Attributes\ErrorBag;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,14 +16,20 @@ class DeleteAccountRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'password' => ['required', 'current_password'],
+            'password' => [
+                'required',
+                'current_password',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($this->user()?->isAdmin()) {
+                        $fail("La suppression du compte administrateur n'est pas autorisée.");
+                    }
+                },
+            ],
         ];
     }
 }

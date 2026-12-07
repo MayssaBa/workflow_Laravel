@@ -28,8 +28,8 @@
     @can('close', $internalRequest)
         <x-ui.modal id="close-request-modal" title="Clôturer la demande ?"
             description="La demande sera clôturée et aucune nouvelle réponse ne pourra être ajoutée."
-            formAction="{{ route('requests.close', $internalRequest) }}" method="PATCH"
-            confirmLabel="Clôturer" confirmVariant="danger" />
+            formAction="{{ route('requests.close', $internalRequest) }}" method="PATCH" confirmLabel="Clôturer"
+            confirmVariant="danger" />
     @endcan
 
     <div class="card shadow-sm mb-4">
@@ -41,12 +41,14 @@
                         {{ App\Models\InternalRequest::participantName($internalRequest->sender) }}
                     </div>
                 </div>
+
                 <div class="col-md-4">
                     <div class="text-secondary small">Destinataire</div>
                     <div class="fw-semibold">
                         {{ App\Models\InternalRequest::participantName($internalRequest->recipient) }}
                     </div>
                 </div>
+
                 <div class="col-md-4">
                     <div class="text-secondary small">Statut</div>
                     <div><x-status-badge :status="$internalRequest->status" /></div>
@@ -55,6 +57,37 @@
 
             <h2 class="h5 fw-semibold mb-2">Message</h2>
             <p class="mb-0">{!! nl2br(e($internalRequest->message)) !!}</p>
+
+            @if ($internalRequest->attachment_path)
+                @php
+                    $extension = strtolower(pathinfo($internalRequest->attachment_path, PATHINFO_EXTENSION));
+                    $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true);
+                @endphp
+
+                <hr class="my-4">
+
+                <h2 class="h6 fw-semibold mb-3">Fichier joint</h2>
+
+                @if ($isImage)
+                    <div class="text-center">
+                        <img src="{{ route('requests.attachment', $internalRequest) }}" alt="Image jointe à la demande"
+                            class="img-fluid rounded border" style="max-height: 500px; object-fit: contain;">
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="{{ route('requests.attachment', $internalRequest) }}" class="btn btn-outline-primary"
+                            target="_blank">
+                            <i class="bi bi-arrows-fullscreen me-2"></i>
+                            Voir l'image en taille réelle
+                        </a>
+                    </div>
+                @else
+                    <a href="{{ route('requests.attachment', $internalRequest) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-paperclip me-2"></i>
+                        Télécharger le fichier joint
+                    </a>
+                @endif
+            @endif
         </div>
     </div>
 
@@ -68,10 +101,12 @@
                         <div class="fw-semibold">
                             {{ App\Models\InternalRequest::participantName($reply->user) }}
                         </div>
+
                         <div class="text-secondary small">
                             {{ $reply->created_at?->format('d/m/Y H:i') ?? '—' }}
                         </div>
                     </div>
+
                     <p class="mb-0">{!! nl2br(e($reply->body)) !!}</p>
                 </div>
             @empty

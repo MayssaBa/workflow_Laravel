@@ -210,4 +210,27 @@ class EmployeeController extends Controller
             ->route('admin.employees.index')
             ->with('success', 'Employé réactivé avec succès.');
     }
+
+    /**
+     * Supprimer définitivement un employé.
+     */
+    public function permanentlyDelete(User $employee): RedirectResponse
+    {
+        Gate::authorize('delete', $employee);
+
+        abort_unless($employee->role === 'employee', 404);
+
+        if ($employee->id === auth()->id()) {
+            return back()->with(
+                'error',
+                'Vous ne pouvez pas supprimer votre propre compte.'
+            );
+        }
+
+        $employee->delete();
+
+        return redirect()
+            ->route('admin.employees.index')
+            ->with('success', 'Employé supprimé définitivement.');
+    }
 }
